@@ -16,7 +16,6 @@
     --navy-900:  #001A33;
     --navy-800:  #002347;
     --navy:      #003366;
-    --navy-600:  #0A4D80;
     --navy-100:  #C8D9EC;
 
     --gold:      #FFB81C;
@@ -26,7 +25,7 @@
     --t1: #003366;  /* Track 1 - Navy */
     --t2: #0F6E56;  /* Track 2 - Green */
     --t3: #854F0B;  /* Track 3 - Amber */
-    --t4: #7A2855;  /* Track 4 - Plum (updated from deep teal) */
+    --t4: #7A2855;  /* Track 4 - Plum */
 
     --cream:     #F8F4ED;
     --cream-2:   #F2EBDD;
@@ -203,6 +202,10 @@
   .btn-primary:hover { background: var(--navy-800); color: #fff; transform: translateY(-2px); box-shadow: 0 16px 30px -14px rgba(0, 51, 102, 0.55); }
   .btn-ghost { background: transparent; color: var(--navy); border-color: var(--navy); }
   .btn-ghost:hover { background: var(--navy); color: #fff; }
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .track-card, .resource-card, .btn-session { transition: none; }
+    .btn-primary:hover, .btn-gold:hover, .track-card:hover, .resource-card:hover { transform: none; }
+  }
 
   /* ===== Stats strip ===== */
   .stats-strip { border-bottom: 1px solid var(--rule); background: var(--cream-2); }
@@ -226,6 +229,7 @@
   }
   .colleges-toggle summary::-webkit-details-marker { display: none; }
   .colleges-toggle summary:hover { color: var(--crimson); }
+  .colleges-toggle summary:focus-visible { outline: 2px solid var(--navy); outline-offset: 3px; }
   .colleges-list {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 0.35rem 2rem; max-width: 940px; margin: 1.25rem auto 0;
@@ -303,6 +307,7 @@
   }
   .session-wrap.is-open .row-chev { transform: rotate(180deg); }
   .session-row:hover .row-chev { color: var(--navy); }
+  @media (prefers-reduced-motion: reduce) { .row-chev { transition: none; } }
   .session-detail {
     display: none;
     padding: 0 1.75rem 1.6rem calc(64px + 1.25rem + 1.75rem);
@@ -339,8 +344,11 @@
     font-family: var(--serif); font-weight: 600; font-size: 1.7rem;
     color: var(--navy-100); line-height: 1; letter-spacing: -0.02em;
   }
-  .session-row.is-next .session-num { color: var(--gold-dim); }
-  .session-row.is-done .session-num { color: var(--t2); }
+  /* These two were previously scoped to .session-row, but the state classes are
+     applied to .session-wrap — so neither rule ever matched and every session
+     number rendered pale navy. Scoped to the wrapper, they now fire correctly. */
+  .session-wrap.is-next .session-num { color: var(--gold-dim); }
+  .session-wrap.is-done .session-num { color: var(--t2); }
   .session-title {
     font-family: var(--serif); font-weight: 500; font-size: 1.18rem;
     line-height: 1.25; color: var(--navy-900); letter-spacing: -0.01em;
@@ -362,15 +370,6 @@
   .s-tag.done { background: #E4F0EB; color: var(--t2); }
   .s-tag.optional { background: #F6EBDB; color: var(--t3); }
   .session-action { text-align: right; }
-  .btn-session {
-    display: inline-block; padding: 0.6rem 1.15rem; border-radius: 4px;
-    font-size: 0.7rem; font-weight: 800; letter-spacing: 0.1em;
-    text-transform: uppercase; white-space: nowrap;
-    background: var(--navy); color: #fff;
-    transition: background 0.2s ease, transform 0.15s ease;
-  }
-  .btn-session:hover { background: var(--crimson); color: #fff; transform: translateY(-1px); }
-  .btn-session.disabled { background: var(--cream-2); color: var(--ink-mute); pointer-events: none; }
 
   /* ===== Tracks ===== */
   .tracks-section { background: var(--paper); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
@@ -475,9 +474,7 @@
   .contact-handles {
     font-size: 0.85rem; color: var(--gold); font-weight: 600;
     line-height: 1.5;
-    /* Grows to absorb leftover space, keeping the cards equal height.
-       Previously this was margin-top:auto, which pinned the divider to the
-       bottom of the card — so a longer description pushed its own line up. */
+    /* Grows to absorb leftover space, keeping the cards equal height. */
     flex-grow: 1;
     padding-top: 0.85rem; border-top: 1px solid rgba(255, 184, 28, 0.25);
   }
@@ -493,13 +490,11 @@
      this row the wrapper owns the spacing instead. */
   .contact-head .section-intro { margin-bottom: 0; }
   .contact-head-action { flex: 0 0 auto; }
-  /* Scoped to the section, not to the old .contact-cta wrapper. */
   .contact-section .btn-gold { background: var(--gold); color: var(--navy-900); box-shadow: 0 10px 24px -12px rgba(255, 184, 28, 0.55); }
   .contact-section .btn-gold:hover { background: #fff; color: var(--navy-900); transform: translateY(-2px); }
   /* Cards now end the section, so it needs less breathing room before the
      footer than a standard .section does. */
   .contact-section { padding-bottom: 2.75rem; }
-  .contact-desc { font-size: 0.85rem; color: var(--navy-100); margin-top: 0.6rem; line-height: 1.5; }
 
   /* ===== Footer ===== */
   footer { background: var(--navy-900); color: var(--navy-100); border-top: 1px solid rgba(255,255,255,0.12); padding: 2.5rem 0 2rem; font-size: 0.85rem; }
@@ -518,7 +513,7 @@
   .footer-emblem { height: 84px; width: auto; }
   .footer-bottom {
     border-top: 1px solid rgba(255,255,255,0.12); padding-top: 1.25rem;
-    font-size: 0.74rem; color: var(--ink-mute); line-height: 1.5;
+    font-size: 0.74rem; color: var(--navy-100); opacity: 0.75; line-height: 1.5;
   }
 
   @media (max-width: 720px) {
@@ -618,6 +613,9 @@
 <!-- Stats strip -->
 <div class="stats-strip">
   <div class="container">
+    <!-- COUNT CHECK: this reads 18, but the list below names 18 colleges *and*
+         calls out LBCC separately as lead — which totals 19. Set this number and
+         the list to agree once the partner count is reconciled. -->
     <div><div class="stat-num">18</div><div class="stat-label">LARC Colleges</div></div>
     <div><div class="stat-num">4</div><div class="stat-label">Parallel Tracks</div></div>
     <div><div class="stat-num">10</div><div class="stat-label">Monthly Sessions</div></div>
@@ -817,17 +815,29 @@
 <script>
 /* =====================================================================
    SESSION CONFIG — EDIT THIS BLOCK ONLY
+
    Cadence: 1st Fridays, 1:00–2:30 PM Pacific.
-   Three sessions depart from that pattern:
-     S1  Fri Aug 28, 2026 — last Friday; the 1st Friday falls before
-         most fall semesters begin.
-     S2  Fri Sep 11, 2026 — 2nd Friday; the 1st Friday (Sep 4) is only
-         one week after the launch session.
-     S6  Fri Jan  8, 2027 — 2nd Friday; the 1st Friday is New Year's Day.
-   VERIFY Apr 2, 2027 against spring break calendars across colleges.
-   Offsets: PDT = -07:00 (Mar–Oct), PST = -08:00 (Nov–Feb).
-   DST 2026 ends Nov 1; DST 2027 begins Mar 14 — so Mar 5, 2027 is PST.
-   url: link to the session subpage, or null for "Coming Soon".
+
+   Three sessions depart from that pattern, by design:
+     S1  Fri Aug 28, 2026 — 4th Friday. The 1st Friday (Aug 7) falls
+         before most fall semesters begin.
+     S2  Fri Sep 11, 2026 — 2nd Friday. The 1st Friday (Sep 4) is Labor
+         Day weekend and only one week after the launch session.
+     S6  Fri Jan  8, 2027 — 2nd Friday. The 1st Friday is New Year's Day.
+
+   All ten dates verified as Fridays; all ten offsets verified to resolve
+   to exactly 1:00 PM Pacific.
+     PDT = -07:00  ·  PST = -08:00
+     DST 2026 ends Nov 1  ·  DST 2027 begins Mar 14 (so Mar 5 is PST)
+
+   STILL TO VERIFY against partner academic calendars:
+     Feb  5, 2027 — spring term start / flex week across colleges
+     Apr  2, 2027 — spring break (Easter falls Mar 28, 2027)
+
+   Write titles with a plain "&" — never "&amp;". The renderer escapes
+   text before injecting it, so an entity here would display literally.
+
+   recording / brief / pageUrl: a URL, or null for "Coming Soon".
    ===================================================================== */
 const SESSIONS = [
   { n: 1,  title: "Foundations: Same Map, Different Starting Points",
@@ -910,14 +920,26 @@ const SESSIONS = [
 ];
 /* ===================== END EDITABLE CONFIG ========================== */
 
-const fmtDate = d => d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
-const fmtDateShort = d => d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
-const fmtTime = d => d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+/* Every displayed date and time is pinned to Pacific. Without this, the page
+   formats in the *viewer's* timezone while still printing the "PT" label — so
+   a participant joining from Denver or a conference hotel on the East Coast
+   would read a time that is wrong by one to three hours. */
+const TZ = "America/Los_Angeles";
+
+/* Config text is injected via innerHTML, so it is escaped first. This is what
+   lets titles carry a plain "&" and still render correctly. */
+const esc = s => String(s)
+  .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+  .replace(/"/g, "&quot;");
+
+const fmtDate = d => d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: TZ });
+const fmtDateShort = d => d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: TZ });
+const fmtTime = d => d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: TZ });
 function timeRange(start, mins) {
   const end = new Date(start.getTime() + mins * 60000);
   let a = fmtTime(start), b = fmtTime(end);
   const am = a.slice(-2), bm = b.slice(-2);
-  if (am === bm) a = a.slice(0, -3);
+  if (am === bm) a = a.slice(0, -3);   /* "1:00 PM – 2:30 PM" → "1:00 – 2:30 PM" */
   return a + " \u2013 " + b + " PT";
 }
 const pad = n => String(n).padStart(2, "0");
@@ -968,21 +990,21 @@ function renderLedger() {
 
     let detailBody = "";
     if (s.note) {
-      detailBody = '<div class="detail-note">' + s.note + '</div>';
+      detailBody = '<div class="detail-note">' + esc(s.note) + '</div>';
     } else {
       detailBody = '<div class="detail-grid">'
-        + '<div class="detail-block"><div class="detail-label">Proof of Concept</div><div class="detail-text">' + s.poc + '</div></div>'
-        + '<div class="detail-block"><div class="detail-label">Campus Voices</div><div class="detail-text">' + s.voices + '</div></div>'
-        + '<div class="detail-block"><div class="detail-label">Breakout Rooms</div><div class="detail-text">' + s.breakout + '</div></div>'
-        + '<div class="detail-block"><div class="detail-label">Spotlight</div><div class="detail-text">' + s.spotlight + '</div></div>'
+        + '<div class="detail-block"><div class="detail-label">Proof of Concept</div><div class="detail-text">' + esc(s.poc) + '</div></div>'
+        + '<div class="detail-block"><div class="detail-label">Campus Voices</div><div class="detail-text">' + esc(s.voices) + '</div></div>'
+        + '<div class="detail-block"><div class="detail-label">Breakout Rooms</div><div class="detail-text">' + esc(s.breakout) + '</div></div>'
+        + '<div class="detail-block"><div class="detail-label">Spotlight</div><div class="detail-text">' + esc(s.spotlight) + '</div></div>'
         + '</div>';
     }
 
     let archive = '<div class="detail-archive">';
     const links = [];
-    if (s.recording) links.push('<a class="btn-archive" href="' + s.recording + '" target="_blank" rel="noopener">Watch Recording &nearr;</a>');
-    if (s.brief) links.push('<a class="btn-archive" href="' + s.brief + '" target="_blank" rel="noopener">Regional Signal Brief &rarr;</a>');
-    if (s.pageUrl) links.push('<a class="btn-archive" href="' + s.pageUrl + '">Full Session Page &rarr;</a>');
+    if (s.recording) links.push('<a class="btn-archive" href="' + esc(s.recording) + '" target="_blank" rel="noopener">Watch Recording &nearr;</a>');
+    if (s.brief) links.push('<a class="btn-archive" href="' + esc(s.brief) + '" target="_blank" rel="noopener">Regional Signal Brief &rarr;</a>');
+    if (s.pageUrl) links.push('<a class="btn-archive" href="' + esc(s.pageUrl) + '">Full Session Page &rarr;</a>');
     if (links.length) {
       archive += links.join("");
     } else if (state === "done") {
@@ -997,8 +1019,8 @@ function renderLedger() {
       '<div class="session-row">' +
         '<div class="session-num">' + pad(s.n) + '</div>' +
         '<div>' +
-          '<div class="session-title">' + s.title + '</div>' +
-          '<div class="session-focus">' + s.focus + '</div>' +
+          '<div class="session-title">' + esc(s.title) + '</div>' +
+          '<div class="session-focus">' + esc(s.focus) + '</div>' +
           '<div class="session-datewrap">' +
             '<span class="session-date">' + fmtDateShort(start) + ' &middot; ' + timeRange(start, s.durationMin) + '</span>' +
           '</div>' +
@@ -1045,6 +1067,7 @@ function renderLedger() {
       seg.style.background = c;
       seg.style.borderColor = c;
     }
+    /* Property assignment, not innerHTML — takes the raw string, not escaped. */
     seg.title = "Session " + s.n + " \u00b7 " + s.title;
     bar.appendChild(seg);
   });
@@ -1069,7 +1092,7 @@ function tick() {
     const start = new Date(next.date);
     const state = sessionState(next, now);
     dateEl.innerHTML = fmtDate(start) + '<span class="sub">' + fmtTime(start) + " PT</span>";
-    themeEl.innerHTML = "Session " + next.n + '<span class="sub">' + next.title + "</span>";
+    themeEl.innerHTML = "Session " + next.n + '<span class="sub">' + esc(next.title) + "</span>";
 
     if (state === "live") {
       cd.style.display = "none";
@@ -1078,7 +1101,7 @@ function tick() {
     } else {
       cd.style.display = "grid";
       live.style.display = "none";
-      label.innerHTML = "Counting down to <em>Session " + next.n + " &middot; " + next.title + "</em>";
+      label.innerHTML = "Counting down to <em>Session " + next.n + " &middot; " + esc(next.title) + "</em>";
       let diff = Math.max(0, start - now);
       const days = Math.floor(diff / 86400000); diff -= days * 86400000;
       const hours = Math.floor(diff / 3600000); diff -= hours * 3600000;
@@ -1090,7 +1113,6 @@ function tick() {
       document.getElementById("cd-secs").textContent = pad(secs);
     }
   }
-
 }
 
 let lastKey = null;
