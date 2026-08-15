@@ -41,6 +41,8 @@
 
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   html { scroll-behavior: smooth; }
+  /* Every in-page anchor target clears the sticky nav, not just some of them. */
+  :target, [id] { scroll-margin-top: 74px; }
   body {
     font-family: var(--sans);
     color: var(--ink);
@@ -202,6 +204,101 @@
   .btn-primary:hover { background: var(--navy-800); color: #fff; transform: translateY(-2px); box-shadow: 0 16px 30px -14px rgba(0, 51, 102, 0.55); }
   .btn-ghost { background: transparent; color: var(--navy); border-color: var(--navy); }
   .btn-ghost:hover { background: var(--navy); color: #fff; }
+
+  /* ===== Zoom registration & join ===== */
+  .zoom-slot { display: contents; }
+  .btn-gold-cta {
+    background: var(--gold); color: var(--navy-900); border-color: var(--gold);
+    box-shadow: 0 10px 24px -12px rgba(255, 184, 28, 0.55);
+  }
+  .btn-gold-cta:hover { background: var(--gold-dim); color: var(--navy-900); transform: translateY(-2px); }
+  /* Shown until the two Zoom URLs are pasted into the ZOOM config block. */
+  .btn-pending {
+    background: transparent; color: var(--ink-mute); border-color: var(--rule);
+    cursor: default; box-shadow: none;
+  }
+  .btn-pending:hover { transform: none; }
+  /* Live notice. There is no join URL to link to — Zoom issues a personal link
+     per registrant and publishes none for the meeting — so this states where
+     the link actually is rather than pretending to be a door. */
+  .live-notice {
+    display: flex; align-items: flex-start; gap: 0.7rem;
+    background: rgba(200, 16, 46, 0.08); border: 1px solid var(--crimson);
+    border-radius: 6px; padding: 0.85rem 1.1rem; max-width: 46ch;
+  }
+  .live-notice .live-dot { background: var(--crimson); margin-top: 0.42rem; }
+  .live-notice-text { font-size: 0.84rem; line-height: 1.5; color: var(--ink); }
+  .live-notice-text strong { display: block; font-weight: 800; margin-bottom: 0.15rem; }
+  .live-notice-text a { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  .register-band .live-notice {
+    background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.45);
+  }
+  .register-band .live-notice .live-dot { background: #fff; }
+  .register-band .live-notice-text { color: #fff; }
+  .register-band .live-notice-text a { color: var(--gold); }
+  .live-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: #fff;
+    display: inline-block; flex-shrink: 0;
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }
+
+  .nav-live {
+    display: inline-flex; align-items: center; gap: 0.45rem;
+    background: var(--crimson); color: #fff; border-radius: 999px;
+    padding: 0.45rem 1.1rem; font-size: 0.8rem; font-weight: 700;
+  }
+
+  /* Register band — sits between the stats strip and the session ledger */
+  .register-band {
+    background: var(--navy); color: #fff;
+    border-bottom: 1px solid var(--rule);
+  }
+  .register-band .container {
+    display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: space-between; gap: 1.5rem 2.5rem;
+    padding-top: 2.4rem; padding-bottom: 2.4rem;
+  }
+  .register-band-text { flex: 1 1 440px; }
+  .register-band .eyebrow {
+    font-size: 0.68rem; font-weight: 800; letter-spacing: 0.18em;
+    text-transform: uppercase; color: var(--gold); margin-bottom: 0.5rem;
+  }
+  .register-band h2 {
+    font-family: var(--serif); font-weight: 500; font-size: 1.5rem;
+    color: #fff; letter-spacing: -0.01em; line-height: 1.25; margin-bottom: 0.5rem;
+  }
+  .register-band p { font-size: 0.88rem; color: var(--navy-100); line-height: 1.6; max-width: 60ch; }
+  .register-band strong { color: #fff; }
+  .register-actions { flex: 0 0 auto; display: flex; flex-wrap: wrap; gap: 0.85rem; }
+  .register-steps {
+    flex: 1 1 100%; display: grid; gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    border-top: 1px solid rgba(255, 255, 255, 0.22); padding-top: 1.6rem;
+  }
+  .register-step { display: flex; gap: 0.85rem; align-items: flex-start; }
+  .register-step .step-num {
+    flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%;
+    background: var(--gold); color: var(--navy-900);
+    font-size: 0.78rem; font-weight: 800; line-height: 26px; text-align: center;
+  }
+  .register-step h3 {
+    font-size: 0.86rem; font-weight: 800; color: #fff;
+    margin-bottom: 0.2rem; letter-spacing: 0;
+  }
+  .register-step p { font-size: 0.82rem; color: var(--navy-100); line-height: 1.55; max-width: none; }
+  .register-note {
+    flex: 1 1 100%; font-size: 0.82rem; color: var(--navy-100);
+    background: rgba(255, 255, 255, 0.07); border-radius: 6px;
+    padding: 0.75rem 1rem; line-height: 1.55;
+  }
+  .register-note strong { color: var(--gold); }
+  .register-band .btn-pending { color: var(--navy-100); border-color: rgba(255, 255, 255, 0.35); }
+  .detail-live {
+    margin-top: 1rem; font-size: 0.84rem; font-weight: 700; color: var(--crimson);
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .detail-live .live-dot { background: var(--crimson); }
   @media (prefers-reduced-motion: reduce) {
     .btn, .track-card, .resource-card { transition: none; }
     .btn-primary:hover, .btn-gold:hover, .track-card:hover, .resource-card:hover { transform: none; }
@@ -524,7 +621,12 @@
     .session-row { grid-template-columns: 48px 1fr; padding: 1.2rem 1.25rem; }
     .session-action { grid-column: 2; text-align: left; margin-top: 0.6rem; }
     .session-detail { padding: 0 1.25rem 1.4rem 1.25rem; }
-    .topnav-links { display: none; }
+    /* Nav links collapse on mobile, but the Register CTA and the live Join
+       pill stay — they are the two actions someone on a phone actually needs. */
+    .topnav-links a:not(.nav-cta) { display: none; }
+    .register-band .container { padding-top: 2rem; padding-bottom: 2rem; }
+    .register-actions { width: 100%; }
+    .register-actions .btn { flex: 1 1 100%; justify-content: center; }
   }
 </style>
 </head>
@@ -548,7 +650,10 @@
       <a href="#sessions">Sessions</a>
       <a href="#tracks">Tracks</a>
       <a href="#resources">Resources</a>
-      <a class="nav-cta" href="contact.html">Contact</a>
+      <a href="contact.html">Contact</a>
+      <a class="nav-cta" href="#register">Register</a>
+      <!-- Populated by renderZoom() only while a session is live -->
+      <span id="nav-live-slot"></span>
     </div>
   </div>
 </nav>
@@ -588,7 +693,7 @@
       </div>
       <div class="hero-meta">
         <div class="hero-meta-label">Where</div>
-        <div class="hero-meta-value">Online &middot; Zoom<span class="sub">Link shared via Canvas &amp; email</span></div>
+        <div class="hero-meta-value">Online &middot; Zoom<span class="sub">Register once &mdash; one link, all ten</span></div>
       </div>
     </div>
 
@@ -604,6 +709,8 @@
     </div>
 
     <div class="hero-cta-row">
+      <!-- Register (and, during a session, Join) are injected here by renderZoom() -->
+      <span class="zoom-slot" data-zoom-slot="hero"></span>
       <a href="#sessions" class="btn btn-primary">View All Sessions &rarr;</a>
       <a href="https://larc.instructure.com/courses/25011~155" target="_blank" rel="noopener" class="btn btn-ghost">Canvas Course &nearr;</a>
     </div>
@@ -647,7 +754,55 @@
   </details>
 </div>
 
-<!-- Sessions -->
+<!-- Zoom registration band -->
+<section class="register-band" id="register">
+  <div class="container">
+    <div class="register-band-text">
+      <div class="eyebrow">Zoom Registration</div>
+      <h2>Register once. Join all ten.</h2>
+      <p>
+        You sign up one time, in about two minutes, and that covers all ten sessions.
+        There is no separate sign-up for each month. Please use your college email
+        address so your attendance is credited to you correctly.
+      </p>
+    </div>
+    <div class="register-actions" data-zoom-slot="band"></div>
+
+    <div class="register-steps">
+      <div class="register-step">
+        <div class="step-num" aria-hidden="true">1</div>
+        <div>
+          <h3>Fill out the short form</h3>
+          <p>Your name, your college, your track, and your sector pathway. About two minutes.</p>
+        </div>
+      </div>
+      <div class="register-step">
+        <div class="step-num" aria-hidden="true">2</div>
+        <div>
+          <h3>Check your email right away</h3>
+          <p>Zoom sends you your own private join link. This email is how you get into every
+             session, so keep it &mdash; there is no shared link posted anywhere.</p>
+        </div>
+      </div>
+      <div class="register-step">
+        <div class="step-num" aria-hidden="true">3</div>
+        <div>
+          <h3>Click "Add to Calendar" in that email</h3>
+          <p>All ten sessions land on your calendar with the join link attached and a reminder
+             before each one. This is the easiest way to never lose it.</p>
+        </div>
+      </div>
+    </div>
+
+    <p class="register-note">
+      <strong>Lost your join link?</strong> Fill out the registration form again using the same
+      email address and Zoom will send it to you again. You will not create a duplicate
+      registration, and you do not need to email anyone first.
+    </p>
+  </div>
+</section>
+
+<!-- Sessions ledger -->
 <section class="section" id="sessions">
   <div class="container">
     <div class="section-eyebrow"><span class="num">01</span>The Ten-Session Arc</div>
@@ -853,6 +1008,35 @@
    Write titles with a plain "&" — never "&amp;". The renderer escapes
    text before injecting it, so an entity here would display literally.
    ===================================================================== */
+/* =====================================================================
+   ZOOM CONFIG — PASTE THE TWO URLS HERE
+
+   Both come from the Zoom web portal, on the meeting page for the
+   recurring convening series:
+
+     registrationUrl  the "Registration Link"
+
+   There is deliberately no joinUrl here. Because registration is required,
+   Zoom does not publish a join URL for this meeting — "Copy Invitation"
+   returns only the registration link. Every join link is generated per
+   registrant and exists solely inside that person's confirmation email.
+   A site-wide "Join" button therefore has nothing legitimate to point at,
+   so during a live session the page shows a notice telling people where
+   their link actually is, plus a re-send path.
+
+   While registrationUrl is null the Register button renders as a
+   non-clickable "Registration Opening Soon" pill. Nothing breaks.
+
+   liveNoticeMinutesBefore / liveNoticeMinutesAfter control the window in
+   which the live notice appears in the hero, the nav, the register band,
+   and the running session's row.
+   ===================================================================== */
+const ZOOM = {
+  registrationUrl: "https://lbcc-edu.zoom.us/meeting/register/84X66NfxRbCbvTbbn6fi4w",
+  liveNoticeMinutesBefore: 15,
+  liveNoticeMinutesAfter: 20
+};
+
 const SESSIONS = [
   { n: 1,  title: "Foundations: Same Map, Different Starting Points",
     focus: "Welcome back \u2014 where am I starting, and what does my track ask of me?",
@@ -982,6 +1166,63 @@ function nextSession(now) {
   }) || null;
 }
 
+/* The live window opens shortly before a session starts and stays open past its
+   scheduled end. Returns the session currently running, or null. */
+function liveWindowSession(now) {
+  return SESSIONS.find(s => {
+    const start = new Date(s.date);
+    const open  = new Date(start.getTime() - ZOOM.liveNoticeMinutesBefore * 60000);
+    const close = new Date(start.getTime() + (s.durationMin + ZOOM.liveNoticeMinutesAfter) * 60000);
+    return now >= open && now <= close;
+  }) || null;
+}
+
+function registerButtonHTML() {
+  if (ZOOM.registrationUrl) {
+    return '<a class="btn btn-gold-cta" href="' + esc(ZOOM.registrationUrl) + '" target="_blank" rel="noopener">Register for the Series &nearr;</a>';
+  }
+  return '<span class="btn btn-pending" role="button" aria-disabled="true">Registration Opening Soon</span>';
+}
+
+/* Not a button. Zoom publishes no join URL for a registration-required meeting,
+   so anything shaped like a door here would be a lie. */
+function liveNoticeHTML(s) {
+  const resend = ZOOM.registrationUrl
+    ? ' <a href="' + esc(ZOOM.registrationUrl) + '" target="_blank" rel="noopener">Re-send my link</a>'
+    : '';
+  return '<div class="live-notice" role="status">'
+    + '<span class="live-dot" aria-hidden="true"></span>'
+    + '<span class="live-notice-text"><strong>Session ' + s.n + ' is live now</strong>'
+    + 'Your join link is in your Zoom confirmation email or on your calendar. '
+    + 'Lost it? Submit the registration form again with the same email address.'
+    + resend + '</span></div>';
+}
+
+/* Runs every second alongside tick(), but only touches the DOM when the markup
+   actually changes — otherwise focus would be stolen from these buttons. */
+function renderZoom(now) {
+  const live = liveWindowSession(now);
+
+  document.querySelectorAll("[data-zoom-slot]").forEach(slot => {
+    const html = registerButtonHTML() + (live ? liveNoticeHTML(live) : "");
+    if (slot.dataset.zoomHtml !== html) {
+      slot.innerHTML = html;
+      slot.dataset.zoomHtml = html;
+    }
+  });
+
+  const navSlot = document.getElementById("nav-live-slot");
+  if (navSlot) {
+    const navHtml = live
+      ? '<span class="nav-live"><span class="live-dot" aria-hidden="true"></span>Session ' + live.n + ' is live</span>'
+      : "";
+    if (navSlot.dataset.zoomHtml !== navHtml) {
+      navSlot.innerHTML = navHtml;
+      navSlot.dataset.zoomHtml = navHtml;
+    }
+  }
+}
+
 function detailBlock(label, text, extraClass) {
   return '<div class="detail-block' + (extraClass ? " " + extraClass : "") + '">'
     + '<div class="detail-label">' + label + '</div>'
@@ -997,6 +1238,8 @@ function renderLedger() {
     Array.from(list.querySelectorAll(".session-wrap.is-open")).map(w => Number(w.dataset.session))
   );
   list.innerHTML = "";
+
+  const liveNow = liveWindowSession(now);
 
   SESSIONS.forEach(s => {
     const start = new Date(s.date);
@@ -1049,6 +1292,10 @@ function renderLedger() {
       archive += '<span class="detail-archive-note">The recording, Regional Signal brief, and featured artifacts will live here after the session.</span>';
     }
     archive += '</div>';
+    if (liveNow && liveNow.n === s.n) {
+      archive += '<div class="detail-live"><span class="live-dot" aria-hidden="true"></span>'
+        + 'Happening now &mdash; join with the personal link in your confirmation email.</div>';
+    }
 
     const expanded = wrap.classList.contains("is-open");
     wrap.innerHTML =
@@ -1155,9 +1402,12 @@ let lastKey = null;
 function loop() {
   const now = new Date();
   const next = nextSession(now);
-  const key = next ? next.n + ":" + sessionState(next, now) : "none";
+  const liveNow = liveWindowSession(now);
+  const key = (next ? next.n + ":" + sessionState(next, now) : "none")
+            + "|" + (liveNow ? "live" + liveNow.n : "nolive");
   if (key !== lastKey) { renderLedger(); lastKey = key; }
   tick();
+  renderZoom(now);
 }
 loop();
 setInterval(loop, 1000);
