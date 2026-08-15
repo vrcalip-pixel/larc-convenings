@@ -203,7 +203,7 @@
   .btn-ghost { background: transparent; color: var(--navy); border-color: var(--navy); }
   .btn-ghost:hover { background: var(--navy); color: #fff; }
   @media (prefers-reduced-motion: reduce) {
-    .btn, .track-card, .resource-card, .btn-session { transition: none; }
+    .btn, .track-card, .resource-card { transition: none; }
     .btn-primary:hover, .btn-gold:hover, .track-card:hover, .resource-card:hover { transform: none; }
   }
 
@@ -313,6 +313,15 @@
     padding: 0 1.75rem 1.6rem calc(64px + 1.25rem + 1.75rem);
   }
   .session-wrap.is-open .session-detail { display: block; }
+
+  /* The connective line: where this session sits in the year. Reuses the gold
+     left rule from .hero-meta so it reads as part of the existing system. */
+  .detail-thread {
+    font-size: 0.85rem; color: var(--ink-soft); font-style: italic;
+    line-height: 1.55; border-left: 3px solid var(--gold);
+    padding-left: 0.9rem; margin-bottom: 1rem;
+  }
+
   .detail-grid {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
     gap: 0.85rem;
@@ -321,6 +330,9 @@
     background: var(--cream); border-radius: 4px;
     padding: 0.9rem 1rem; border-top: 3px solid var(--rule);
   }
+  /* An opening block only appears when a session has orientation or framing
+     content that precedes the standing segments. */
+  .detail-block.is-open-block { border-top-color: var(--gold-dim); }
   .detail-label {
     font-size: 0.62rem; font-weight: 800; letter-spacing: 0.14em;
     text-transform: uppercase; color: var(--crimson); margin-bottom: 0.35rem;
@@ -344,9 +356,7 @@
     font-family: var(--serif); font-weight: 600; font-size: 1.7rem;
     color: var(--navy-100); line-height: 1; letter-spacing: -0.02em;
   }
-  /* These two were previously scoped to .session-row, but the state classes are
-     applied to .session-wrap — so neither rule ever matched and every session
-     number rendered pale navy. Scoped to the wrapper, they now fire correctly. */
+  /* Scoped to .session-wrap, which is where the state classes are applied. */
   .session-wrap.is-next .session-num { color: var(--gold-dim); }
   .session-wrap.is-done .session-num { color: var(--t2); }
   .session-title {
@@ -467,33 +477,23 @@
   }
   .contact-title {
     font-size: 0.82rem; color: var(--navy-100); margin-bottom: 0.9rem;
-    /* Reserve two lines so the divider lands in the same place on every card,
-       even at widths where one title wraps and the others do not. */
     min-height: 2.75rem;
   }
   .contact-handles {
     font-size: 0.85rem; color: var(--gold); font-weight: 600;
-    line-height: 1.5;
-    /* Grows to absorb leftover space, keeping the cards equal height. */
-    flex-grow: 1;
+    line-height: 1.5; flex-grow: 1;
     padding-top: 0.85rem; border-top: 1px solid rgba(255, 184, 28, 0.25);
   }
-  /* Section heading and the call to action share one row: text left, button
-     right. Wraps to stacked on narrow screens. */
   .contact-head {
     display: flex; flex-wrap: wrap;
     justify-content: space-between; align-items: flex-end;
     gap: 1.5rem 2.5rem; margin-bottom: 2.5rem;
   }
   .contact-head-text { flex: 1 1 420px; }
-  /* .section-intro carries a 2.5rem bottom margin for normal sections; inside
-     this row the wrapper owns the spacing instead. */
   .contact-head .section-intro { margin-bottom: 0; }
   .contact-head-action { flex: 0 0 auto; }
   .contact-section .btn-gold { background: var(--gold); color: var(--navy-900); box-shadow: 0 10px 24px -12px rgba(255, 184, 28, 0.55); }
   .contact-section .btn-gold:hover { background: #fff; color: var(--navy-900); transform: translateY(-2px); }
-  /* Cards now end the section, so it needs less breathing room before the
-     footer than a standard .section does. */
   .contact-section { padding-bottom: 2.75rem; }
 
   /* ===== Footer ===== */
@@ -654,9 +654,9 @@
     <h2>One year, <em>ten sessions,</em> one region.</h2>
     <p class="section-intro">
       A progressive arc from foundations to culmination, meeting on first Fridays,
-      1:00 &ndash; 2:30 PM PT. Completed sessions link to their full archive &mdash;
-      recording, brief, demonstrations, and featured faculty work. Upcoming sessions
-      show what&rsquo;s ahead.
+      1:00 &ndash; 2:30 PM PT. Each session picks up where the last one left off &mdash;
+      open any row to see what happens that day and how it connects to the months
+      on either side. Completed sessions link to their full archive.
     </p>
     <div class="progress-wrap" aria-label="Series progress">
       <span class="progress-label">Series Progress</span>
@@ -834,31 +834,49 @@
      Feb  5, 2027 — spring term start / flex week across colleges
      Apr  2, 2027 — spring break (Easter falls Mar 28, 2027)
 
+   FIELD REFERENCE
+     title, focus                 required
+     thread                       optional. One line: what this session
+                                  follows, and what it sets up. Renders
+                                  above the detail blocks. Keep every
+                                  thread line pointing backward AND
+                                  forward so the arc reads as continuous.
+     opens                        optional. Adds a fifth detail block for
+                                  framing or orientation content that
+                                  comes before the standing segments.
+                                  Used in August only.
+     poc, voices, breakout,
+     spotlight                    the four standing blocks
+     note                         replaces the whole grid (Open Studio)
+     recording, brief, pageUrl    a URL, or null for "Coming Soon"
+
    Write titles with a plain "&" — never "&amp;". The renderer escapes
    text before injecting it, so an entity here would display literally.
-
-   recording / brief / pageUrl: a URL, or null for "Coming Soon".
    ===================================================================== */
 const SESSIONS = [
   { n: 1,  title: "Foundations: Same Map, Different Starting Points",
-    focus: "Where am I starting, and what does my track ask of me?",
+    focus: "Welcome back \u2014 where am I starting, and what does my track ask of me?",
     date: "2026-08-28T13:00:00-07:00", durationMin: 90, optional: false,
-    poc: "Live NotebookLM build \u2014 a real course syllabus becomes a study guide and audio overview in minutes.",
-    voices: "Three seeded champions \u2014 one New to AI, one Innovator, one Leader \u2014 from three different colleges.",
-    breakout: "Track rooms: introductions, one-word AI check-in, and individual goal-setting.",
-    spotlight: "Starting Points \u2014 the region\u2019s aggregate AI readiness snapshot, plus named volunteers sharing theirs.",
+    thread: "Our first time together since the May Kickoff. Everything this year builds from the starting point you name today \u2014 and next month we widen the lens from your classroom to your students\u2019 industry.",
+    opens: "A look back at what was built over the summer, a tour of this site, and a plain-language walkthrough of how attendance, stipends, and make-ups work this year.",
+    poc: "NotebookLM, live: one real syllabus becomes a study guide and an audio overview in minutes.",
+    voices: "Three faculty champions \u2014 one new to AI, one already experimenting, one leading at their college \u2014 on why they said yes.",
+    breakout: "Track rooms. Meet the colleagues in your track, and leave with your first action written down.",
+    spotlight: "Starting Points: where the region actually is, drawn from the AI Readiness Assessment.",
     recording: null, brief: null, pageUrl: null },
   { n: 2,  title: "Explore: The Tool Landscape by Sector",
-    focus: "What does AI actually look like in my discipline\u2019s workforce sector?",
+    focus: "What does AI actually look like in the sector my students are heading into?",
     date: "2026-09-11T13:00:00-07:00", durationMin: 90, optional: false,
-    poc: "Sector pathway demo \u2014 one tool mapped to a workforce sector, showing how the logic transfers to all nine.",
-    voices: "Gateway Cities subregion \u2014 faculty champions on the AI landscape at their colleges.",
-    breakout: "Track rooms with a sector prompt: pick your pathway, pick one tool to test this month.",
-    spotlight: "Track 1 SMART goals and Track 3 practice inventories.",
+    thread: "August located you. September gives that starting point an industry context \u2014 and the tool you choose today becomes the integration plan you design in October.",
+    poc: "One tool, one sector, shown the way practitioners actually use it \u2014 then the logic that transfers to all nine pathways.",
+    voices: "Gateway Cities faculty on the AI landscape at their colleges, opening the year\u2019s subregion rotation.",
+    breakout: "Sector cohorts. Name the tools your field already uses, and pick one to test before October.",
+    spotlight: "First actions posted since August \u2014 the Track 1 goals and Track 3 practice inventories behind them.",
     recording: null, brief: null, pageUrl: null },
   { n: 3,  title: "Design: From Idea to Integration Plan",
     focus: "What exactly will I build, and how does it map to my course outcomes?",
     date: "2026-10-02T13:00:00-07:00", durationMin: 90, optional: false,
+    thread: "The tool you tested in September becomes a written plan this month \u2014 and in November we stress-test that plan against ethics and academic integrity.",
     poc: "Live PlayLab build \u2014 a course chatbot from blank page to working prototype, design decisions narrated.",
     voices: "San Gabriel Valley subregion.",
     breakout: "Peer feedback on drafts \u2014 integration plans, COR framing, PD design principles, credential pathways.",
@@ -867,6 +885,7 @@ const SESSIONS = [
   { n: 4,  title: "Build: Guardrails, Ethics & the D4 Lens",
     focus: "How do I build AI into my practice without compromising integrity or student trust?",
     date: "2026-11-06T13:00:00-08:00", durationMin: 90, optional: false,
+    thread: "October\u2019s plan meets its hardest questions this month. What survives November is what you put on screen at the December showcase.",
     poc: "Configuring guardrails live \u2014 boundaries, refusal behavior, and what students see when they push the limits.",
     voices: "Westside subregion.",
     breakout: "Ethics scenario rounds \u2014 each track works a realistic classroom or curriculum dilemma.",
@@ -875,6 +894,7 @@ const SESSIONS = [
   { n: 5,  title: "Midpoint Showcase: Evidence of Momentum",
     focus: "What has this region actually built in one semester?",
     date: "2026-12-04T13:00:00-08:00", durationMin: 90, optional: false,
+    thread: "Four months of work, on screen, presented by the faculty who made it. From here the arc turns outward \u2014 January is for catching up, and February puts this work in front of real students.",
     poc: "Format flip: participant-led demos, curated from fall submissions across all four tracks.",
     voices: "Cross-track lightning shares \u2014 sixty-second wins from around the region.",
     breakout: "Fall reflection and spring intention: what worked, what surprised you, what\u2019s your January move?",
@@ -883,11 +903,13 @@ const SESSIONS = [
   { n: 6,  title: "Open Studio (Winter Intersession)",
     focus: "Drop-in build time with expert support \u2014 optional, no obligations.",
     date: "2027-01-08T13:00:00-08:00", durationMin: 90, optional: true,
+    thread: "A pause in the arc rather than a step in it. Nothing new is introduced, and nothing is missed by skipping it \u2014 this is time to arrive at February ready.",
     note: "A different format entirely: ninety minutes of supported work time. Rotating help desks for Canvas and templates, a tool configuration clinic, a credential study jam (Google AI Essentials / AI-900), and quiet co-working. Come if it helps you \u2014 catch up, get unstuck, or get ahead.",
     recording: null, brief: null, pageUrl: null },
   { n: 7,  title: "Deploy: AI in the Live Classroom",
     focus: "What happens when real students meet what I built?",
     date: "2027-02-05T13:00:00-08:00", durationMin: 90, optional: false,
+    thread: "Everything built in the fall goes live this month. What happens in your spring classroom becomes the evidence you weigh in March.",
     poc: "A production classroom deployment shown live, with real (de-identified) student interaction.",
     voices: "San Fernando Valley subregion \u2014 plus a student voice panel on the experience from their side.",
     breakout: "Deployment troubleshooting clinics \u2014 bring your live problem, leave with two peer suggestions.",
@@ -896,6 +918,7 @@ const SESSIONS = [
   { n: 8,  title: "Evaluate: What\u2019s Working, and What Counts as Evidence",
     focus: "How do I know my integration worked \u2014 and what would convince a skeptic?",
     date: "2027-03-05T13:00:00-08:00", durationMin: 90, optional: false,
+    thread: "February gave you something to look at. March decides what it proves \u2014 and evidence is what turns your individual practice into an argument your college will act on in April.",
     poc: "Responsibly analyzing de-identified student feedback with AI \u2014 privacy guardrails narrated step by step.",
     voices: "South Bay and Central LA subregions \u2014 completing the year\u2019s rotation.",
     breakout: "Evidence calibration \u2014 bring one data point; is it evidence, and what would make it stronger?",
@@ -904,6 +927,7 @@ const SESSIONS = [
   { n: 9,  title: "Scale: Architecting What Comes Next",
     focus: "How does individual faculty work become institutional capacity?",
     date: "2027-04-02T13:00:00-07:00", durationMin: 90, optional: false,
+    thread: "The question shifts from your classroom to your college. What you design this month is what you carry past May, when the program hands the work over to you.",
     poc: "The meta-demo \u2014 a Track 4 participant facilitates a live mini-PD segment for the full group.",
     voices: "Open call \u2014 champions from colleges planning local AI professional development.",
     breakout: "Cross-track rooms: how does your work feed a college-level PD plan at your institution?",
@@ -912,6 +936,7 @@ const SESSIONS = [
   { n: 10, title: "Culminate: Credentials, Capstones & the Road Ahead",
     focus: "What did we build together \u2014 and what do we carry forward?",
     date: "2027-05-07T13:00:00-07:00", durationMin: 90, optional: false,
+    thread: "The arc closes where it opened: the same map, nine months later, with everyone standing somewhere new on it.",
     poc: "Best-of showcase \u2014 standout artifacts demonstrated live by the faculty who made them.",
     voices: "One voice per subregion: one thing that changed at my college this year.",
     breakout: "Forward commitments \u2014 one practice to sustain, one colleague to bring along.",
@@ -921,9 +946,7 @@ const SESSIONS = [
 /* ===================== END EDITABLE CONFIG ========================== */
 
 /* Every displayed date and time is pinned to Pacific. Without this, the page
-   formats in the *viewer's* timezone while still printing the "PT" label — so
-   a participant joining from Denver or a conference hotel on the East Coast
-   would read a time that is wrong by one to three hours. */
+   formats in the *viewer's* timezone while still printing the "PT" label. */
 const TZ = "America/Los_Angeles";
 
 /* Config text is injected via innerHTML, so it is escaped first. This is what
@@ -959,6 +982,13 @@ function nextSession(now) {
   }) || null;
 }
 
+function detailBlock(label, text, extraClass) {
+  return '<div class="detail-block' + (extraClass ? " " + extraClass : "") + '">'
+    + '<div class="detail-label">' + label + '</div>'
+    + '<div class="detail-text">' + esc(text) + '</div>'
+    + '</div>';
+}
+
 function renderLedger() {
   const now = new Date();
   const next = nextSession(now);
@@ -988,16 +1018,22 @@ function renderLedger() {
     else tags += '<span class="s-tag upcoming">Upcoming</span>';
     if (s.optional) tags += '<span class="s-tag optional">Optional</span>';
 
-    let detailBody = "";
+    /* The thread line sits above everything else in the panel, for every
+       session type — including Open Studio, which has a note instead of a grid. */
+    let detailBody = s.thread
+      ? '<div class="detail-thread">' + esc(s.thread) + '</div>'
+      : "";
+
     if (s.note) {
-      detailBody = '<div class="detail-note">' + esc(s.note) + '</div>';
+      detailBody += '<div class="detail-note">' + esc(s.note) + '</div>';
     } else {
-      detailBody = '<div class="detail-grid">'
-        + '<div class="detail-block"><div class="detail-label">Proof of Concept</div><div class="detail-text">' + esc(s.poc) + '</div></div>'
-        + '<div class="detail-block"><div class="detail-label">Campus Voices</div><div class="detail-text">' + esc(s.voices) + '</div></div>'
-        + '<div class="detail-block"><div class="detail-label">Breakout Rooms</div><div class="detail-text">' + esc(s.breakout) + '</div></div>'
-        + '<div class="detail-block"><div class="detail-label">Spotlight</div><div class="detail-text">' + esc(s.spotlight) + '</div></div>'
-        + '</div>';
+      let blocks = "";
+      if (s.opens) blocks += detailBlock("How We Open", s.opens, "is-open-block");
+      blocks += detailBlock("Proof of Concept", s.poc);
+      blocks += detailBlock("Campus Voices", s.voices);
+      blocks += detailBlock("Breakout Rooms", s.breakout);
+      blocks += detailBlock("Spotlight", s.spotlight);
+      detailBody += '<div class="detail-grid">' + blocks + '</div>';
     }
 
     let archive = '<div class="detail-archive">';
