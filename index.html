@@ -142,6 +142,14 @@
   }
   .hero-meta-value { font-size: 1rem; font-weight: 700; color: var(--navy-900); line-height: 1.45; }
   .hero-meta-value .sub { display: block; font-size: 0.82rem; font-weight: 500; color: var(--ink-mute); }
+  /* Marks the hero theme tile when the next session is a drop-in rather than a
+     required convening, so the distinction is visible above the fold. */
+  .hero-flag {
+    display: inline-block; margin-left: 0.45rem; vertical-align: 0.12em;
+    font-size: 0.58rem; font-weight: 800; letter-spacing: 0.1em;
+    text-transform: uppercase; padding: 0.16rem 0.5rem; border-radius: 3px;
+    background: #F6EBDB; color: var(--t3);
+  }
 
   /* ===== Countdown ===== */
   .countdown-wrap {
@@ -439,6 +447,13 @@
     background: var(--cream); border-radius: 4px; border-top: 3px solid var(--t3);
     padding: 0.9rem 1rem; font-size: 0.88rem; color: var(--ink-soft); line-height: 1.55;
   }
+  /* Shown in place of the detail grid for sessions whose agenda is not yet
+     published. The date is committed; the agenda is deliberately held. */
+  .detail-pending {
+    background: var(--cream); border-radius: 4px; border-top: 3px solid var(--navy-100);
+    padding: 0.9rem 1rem; font-size: 0.88rem; color: var(--ink-soft); line-height: 1.55;
+  }
+  .detail-pending strong { color: var(--navy-900); font-weight: 700; }
   .detail-archive {
     margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center;
   }
@@ -476,6 +491,7 @@
   .s-tag.upcoming { background: var(--cream-2); color: var(--ink-soft); }
   .s-tag.done { background: #E4F0EB; color: var(--t2); }
   .s-tag.optional { background: #F6EBDB; color: var(--t3); }
+  .s-tag.pending { background: #EDF1F6; color: var(--navy); }
   .session-action { text-align: right; }
 
   /* ===== Tracks ===== */
@@ -809,9 +825,10 @@
     <h2>One year, <em>ten sessions,</em> one region.</h2>
     <p class="section-intro">
       A progressive arc from foundations to culmination, meeting on first Fridays,
-      1:00 &ndash; 2:30 PM PT. Each session picks up where the last one left off &mdash;
-      open any row to see what happens that day and how it connects to the months
-      on either side. Completed sessions link to their full archive.
+      1:00 &ndash; 2:30 PM PT. Every date below is confirmed &mdash; put all ten on your
+      calendar now. Detailed agendas are published about a month ahead, so open any
+      row to see what happens that day and how it connects to the months on either
+      side. Completed sessions link to their full archive.
     </p>
     <div class="progress-wrap" aria-label="Series progress">
       <span class="progress-label">Series Progress</span>
@@ -977,8 +994,24 @@
      S1  Fri Aug 28, 2026 — 4th Friday. The 1st Friday (Aug 7) falls
          before most fall semesters begin.
      S2  Fri Sep 11, 2026 — 2nd Friday. The 1st Friday (Sep 4) is Labor
-         Day weekend and only one week after the launch session.
+         Day weekend.
      S6  Fri Jan  8, 2027 — 2nd Friday. The 1st Friday is New Year's Day.
+
+   AUG 2026 REVISION — why S1 is a drop-in
+     LBCC College Day falls on Aug 28, and most partner colleges are in
+     flex/convocation week. S1 is therefore an OPTIONAL come-and-go
+     office hour staffed by the program manager and program assistant.
+     The launch content that was written for S1 (wayfinding, logistics
+     walkthrough, NotebookLM demo, track rooms, first action) moved to
+     S2 on Sep 11. The sector-exploration content originally written for
+     S2 merged forward into S3 on Oct 2, which now runs Explore + Design
+     in one session. Sessions 4–10 keep their original dates and are
+     unchanged in substance — their agendas are simply held (see
+     `pending` below) until roughly four weeks out.
+
+   BREAKOUT GROUPING — resolved by this revision
+     Sep 11 breakouts group by TRACK (launch function: meet your track,
+     write your first action). Oct 2 breakouts group by SECTOR COHORT.
 
    All ten dates verified as Fridays; all ten offsets verified to resolve
    to exactly 1:00 PM Pacific.
@@ -1002,7 +1035,19 @@
                                   Used in August only.
      poc, voices, breakout,
      spotlight                    the four standing blocks
-     note                         replaces the whole grid (Open Studio)
+     note                         replaces the whole grid (Open Studio,
+                                  and the August drop-in)
+     optional                     true → "Optional" tag on the row, and an
+                                  "Optional" flag in the hero theme tile
+                                  while this is the next session
+     pending                      true → the row keeps its date, title, and
+                                  focus line, but the panel shows an
+                                  "agenda coming soon" notice instead of
+                                  the thread and detail blocks. The real
+                                  content stays in this config, untouched
+                                  and version-controlled — publishing a
+                                  session is a one-word edit: delete
+                                  `pending: true,` from that entry.
      recording, brief, pageUrl    a URL, or null for "Coming Soon"
 
    Write titles with a plain "&" — never "&amp;". The renderer escapes
@@ -1038,37 +1083,35 @@ const ZOOM = {
 };
 
 const SESSIONS = [
-  { n: 1,  title: "Foundations: Same Map, Different Starting Points",
-    focus: "Welcome back \u2014 where am I starting, and what does my track ask of me?",
-    date: "2026-08-28T13:00:00-07:00", durationMin: 90, optional: false,
-    thread: "Our first time together since the May Kickoff. Everything this year builds from the starting point you name today \u2014 and next month we widen the lens from your classroom to your students\u2019 industry.",
-    opens: "A look back at what was built over the summer, a tour of this site, and a plain-language walkthrough of how attendance, stipends, and make-ups work this year.",
+  { n: 1,  title: "Drop-In Office Hours: Come Say Hello",
+    focus: "Optional. Bring a question, sort out your access, or just reconnect before the year starts.",
+    date: "2026-08-28T13:00:00-07:00", durationMin: 90, optional: true,
+    thread: "A soft open rather than a launch. Nothing is introduced today and nothing is missed by skipping it \u2014 the year formally begins on September 11.",
+    note: "This date lands on LBCC College Day and on flex week at several partner colleges, so we are keeping it open instead of asking you to be two places at once. Ruth Amanuel, Program Manager, and Kim Leyva will be on Zoom for the full ninety minutes to answer whatever you need answered: registration, Canvas access, which track you are in, stipend and attendance questions, or what the year actually looks like. Come and go as it suits you \u2014 two minutes is a perfectly good visit. No presentation, no agenda, no attendance taken.",
+    recording: null, brief: null, pageUrl: null },
+  { n: 2,  title: "Foundations: Same Map, Different Starting Points",
+    focus: "Where am I starting, and what does my track ask of me this year?",
+    date: "2026-09-11T13:00:00-07:00", durationMin: 90, optional: false,
+    thread: "Our first full session since the May Kickoff, and the real opening of the year. Everything ahead builds from the starting point you name today \u2014 and next month we widen the lens from your classroom to your students\u2019 industry.",
+    opens: "A look back at what was built over the summer, a tour of this site, and a plain-language walkthrough of how attendance, stipends, make-ups, and Canvas work this year.",
     poc: "NotebookLM, live: one real syllabus becomes a study guide and an audio overview in minutes.",
-    voices: "Three faculty champions \u2014 one new to AI, one already experimenting, one leading at their college \u2014 on why they said yes.",
+    voices: "Gateway Cities faculty champions \u2014 one new to AI, one already experimenting, one leading at their college \u2014 opening the year\u2019s subregion rotation.",
     breakout: "Track rooms. Meet the colleagues in your track, and leave with your first action written down.",
     spotlight: "Starting Points: where the region actually is, drawn from the AI Readiness Assessment.",
     recording: null, brief: null, pageUrl: null },
-  { n: 2,  title: "Explore: The Tool Landscape by Sector",
-    focus: "What does AI actually look like in the sector my students are heading into?",
-    date: "2026-09-11T13:00:00-07:00", durationMin: 90, optional: false,
-    thread: "August located you. September gives that starting point an industry context \u2014 and the tool you choose today becomes the integration plan you design in October.",
-    poc: "One tool, one sector, shown the way practitioners actually use it \u2014 then the logic that transfers to all nine pathways.",
-    voices: "Gateway Cities faculty on the AI landscape at their colleges, opening the year\u2019s subregion rotation.",
-    breakout: "Sector cohorts. Name the tools your field already uses, and pick one to test before October.",
-    spotlight: "First actions posted since August \u2014 the Track 1 goals and Track 3 practice inventories behind them.",
-    recording: null, brief: null, pageUrl: null },
-  { n: 3,  title: "Design: From Idea to Integration Plan",
-    focus: "What exactly will I build, and how does it map to my course outcomes?",
+  { n: 3,  title: "Explore & Design: From Sector Tools to an Integration Plan",
+    focus: "What does AI look like in my students\u2019 sector \u2014 and what exactly will I build?",
     date: "2026-10-02T13:00:00-07:00", durationMin: 90, optional: false,
-    thread: "The tool you tested in September becomes a written plan this month \u2014 and in November we stress-test that plan against ethics and academic integrity.",
-    poc: "Live PlayLab build \u2014 a course chatbot from blank page to working prototype, design decisions narrated.",
+    thread: "September located you. October gives that starting point an industry context and turns it into a written plan \u2014 and in November we stress-test that plan against ethics and academic integrity.",
+    poc: "One tool, one sector, shown the way practitioners actually use it \u2014 then a live PlayLab build takes it from blank page to working prototype.",
     voices: "San Gabriel Valley subregion.",
-    breakout: "Peer feedback on drafts \u2014 integration plans, COR framing, PD design principles, credential pathways.",
-    spotlight: "Early AI Integration Plan excerpts from across the region.",
+    breakout: "Sector cohorts. Name the tools your field already uses, pick one to test, and draft the integration plan around it.",
+    spotlight: "First actions posted since September, alongside early AI Integration Plan excerpts from across the region.",
     recording: null, brief: null, pageUrl: null },
   { n: 4,  title: "Build: Guardrails, Ethics & the D4 Lens",
     focus: "How do I build AI into my practice without compromising integrity or student trust?",
     date: "2026-11-06T13:00:00-08:00", durationMin: 90, optional: false,
+    pending: true,
     thread: "October\u2019s plan meets its hardest questions this month. What survives November is what you put on screen at the December showcase.",
     poc: "Configuring guardrails live \u2014 boundaries, refusal behavior, and what students see when they push the limits.",
     voices: "Westside subregion.",
@@ -1078,6 +1121,7 @@ const SESSIONS = [
   { n: 5,  title: "Midpoint Showcase: Evidence of Momentum",
     focus: "What has this region actually built in one semester?",
     date: "2026-12-04T13:00:00-08:00", durationMin: 90, optional: false,
+    pending: true,
     thread: "Four months of work, on screen, presented by the faculty who made it. From here the arc turns outward \u2014 January is for catching up, and February puts this work in front of real students.",
     poc: "Format flip: participant-led demos, curated from fall submissions across all four tracks.",
     voices: "Cross-track lightning shares \u2014 sixty-second wins from around the region.",
@@ -1087,12 +1131,14 @@ const SESSIONS = [
   { n: 6,  title: "Open Studio (Winter Intersession)",
     focus: "Drop-in build time with expert support \u2014 optional, no obligations.",
     date: "2027-01-08T13:00:00-08:00", durationMin: 90, optional: true,
+    pending: true,
     thread: "A pause in the arc rather than a step in it. Nothing new is introduced, and nothing is missed by skipping it \u2014 this is time to arrive at February ready.",
     note: "A different format entirely: ninety minutes of supported work time. Rotating help desks for Canvas and templates, a tool configuration clinic, a credential study jam (Google AI Essentials / AI-900), and quiet co-working. Come if it helps you \u2014 catch up, get unstuck, or get ahead.",
     recording: null, brief: null, pageUrl: null },
   { n: 7,  title: "Deploy: AI in the Live Classroom",
     focus: "What happens when real students meet what I built?",
     date: "2027-02-05T13:00:00-08:00", durationMin: 90, optional: false,
+    pending: true,
     thread: "Everything built in the fall goes live this month. What happens in your spring classroom becomes the evidence you weigh in March.",
     poc: "A production classroom deployment shown live, with real (de-identified) student interaction.",
     voices: "San Fernando Valley subregion \u2014 plus a student voice panel on the experience from their side.",
@@ -1102,6 +1148,7 @@ const SESSIONS = [
   { n: 8,  title: "Evaluate: What\u2019s Working, and What Counts as Evidence",
     focus: "How do I know my integration worked \u2014 and what would convince a skeptic?",
     date: "2027-03-05T13:00:00-08:00", durationMin: 90, optional: false,
+    pending: true,
     thread: "February gave you something to look at. March decides what it proves \u2014 and evidence is what turns your individual practice into an argument your college will act on in April.",
     poc: "Responsibly analyzing de-identified student feedback with AI \u2014 privacy guardrails narrated step by step.",
     voices: "South Bay and Central LA subregions \u2014 completing the year\u2019s rotation.",
@@ -1111,6 +1158,7 @@ const SESSIONS = [
   { n: 9,  title: "Scale: Architecting What Comes Next",
     focus: "How does individual faculty work become institutional capacity?",
     date: "2027-04-02T13:00:00-07:00", durationMin: 90, optional: false,
+    pending: true,
     thread: "The question shifts from your classroom to your college. What you design this month is what you carry past May, when the program hands the work over to you.",
     poc: "The meta-demo \u2014 a Track 4 participant facilitates a live mini-PD segment for the full group.",
     voices: "Open call \u2014 champions from colleges planning local AI professional development.",
@@ -1120,6 +1168,7 @@ const SESSIONS = [
   { n: 10, title: "Culminate: Credentials, Capstones & the Road Ahead",
     focus: "What did we build together \u2014 and what do we carry forward?",
     date: "2027-05-07T13:00:00-07:00", durationMin: 90, optional: false,
+    pending: true,
     thread: "The arc closes where it opened: the same map, nine months later, with everyone standing somewhere new on it.",
     poc: "Best-of showcase \u2014 standout artifacts demonstrated live by the faculty who made them.",
     voices: "One voice per subregion: one thing that changed at my college this year.",
@@ -1260,14 +1309,24 @@ function renderLedger() {
     else if (state === "done") tags += '<span class="s-tag done">Completed</span>';
     else tags += '<span class="s-tag upcoming">Upcoming</span>';
     if (s.optional) tags += '<span class="s-tag optional">Optional</span>';
+    if (s.pending && state !== "done") tags += '<span class="s-tag pending">Agenda Coming Soon</span>';
 
     /* The thread line sits above everything else in the panel, for every
-       session type — including Open Studio, which has a note instead of a grid. */
-    let detailBody = s.thread
+       session type — including Open Studio, which has a note instead of a grid.
+       Sessions still marked `pending` show neither: their agenda is held. */
+    let detailBody = (s.thread && !s.pending)
       ? '<div class="detail-thread">' + esc(s.thread) + '</div>'
       : "";
 
-    if (s.note) {
+    if (s.pending) {
+      detailBody += '<div class="detail-pending">'
+        + '<strong>Full agenda coming soon.</strong> The date and time are locked in, so you can '
+        + 'build your calendar around this one now. We publish each session\u2019s agenda about four '
+        + 'weeks ahead so it reflects where the region actually is by then \u2014 what people have '
+        + 'built, what they are stuck on, and who is ready to share \u2014 rather than a plan written '
+        + 'last August. Watch this row, or your Zoom reminder email.'
+        + '</div>';
+    } else if (s.note) {
       detailBody += '<div class="detail-note">' + esc(s.note) + '</div>';
     } else {
       let blocks = "";
@@ -1288,6 +1347,8 @@ function renderLedger() {
       archive += links.join("");
     } else if (state === "done") {
       archive += '<span class="detail-archive-note">Recording, brief, and artifacts are being prepared and will appear here.</span>';
+    } else if (s.optional) {
+      archive += '<span class="detail-archive-note">Drop-in sessions are not recorded. Nothing to catch up on.</span>';
     } else {
       archive += '<span class="detail-archive-note">The recording, Regional Signal brief, and featured artifacts will live here after the session.</span>';
     }
@@ -1375,7 +1436,9 @@ function tick() {
     const start = new Date(next.date);
     const state = sessionState(next, now);
     dateEl.innerHTML = fmtDate(start) + '<span class="sub">' + fmtTime(start) + " PT</span>";
-    themeEl.innerHTML = "Session " + next.n + '<span class="sub">' + esc(next.title) + "</span>";
+    themeEl.innerHTML = "Session " + next.n
+      + (next.optional ? ' <span class="hero-flag">Optional</span>' : "")
+      + '<span class="sub">' + esc(next.title) + "</span>";
 
     if (state === "live") {
       cd.style.display = "none";
@@ -1384,7 +1447,8 @@ function tick() {
     } else {
       cd.style.display = "grid";
       live.style.display = "none";
-      label.innerHTML = "Counting down to <em>Session " + next.n + " &middot; " + esc(next.title) + "</em>";
+      label.innerHTML = "Counting down to " + (next.optional ? "the optional " : "")
+        + "<em>Session " + next.n + " &middot; " + esc(next.title) + "</em>";
       let diff = Math.max(0, start - now);
       const days = Math.floor(diff / 86400000); diff -= days * 86400000;
       const hours = Math.floor(diff / 3600000); diff -= hours * 3600000;
