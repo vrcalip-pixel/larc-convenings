@@ -1106,14 +1106,16 @@ const SESSIONS = [
     breakout: "Track rooms, and the longest breakout of the year at twenty-eight minutes. Meet the colleagues in your track, walk what it asks of you this fall, and leave with one action written and posted before the room closes.",
     spotlight: "Starting Points: the room\u2019s own first actions read back, one per track, beside a snapshot of where the region is starting.",
     recording: null, brief: null, pageUrl: null },
-  { n: 3,  title: "Explore & Design: From Sector Tools to an Integration Plan",
-    focus: "What does AI look like in my students\u2019 sector \u2014 and what exactly will I build?",
+  { n: 3,  title: "Explore & Design: Name What You\u2019re Building",
+    focus: "What exactly am I building, where does it live, and who does it affect?",
     date: "2026-10-02T13:00:00-07:00", durationMin: 90, optional: false,
-    thread: "September located you. October gives that starting point an industry context and turns it into a written plan \u2014 and in November we stress-test that plan against ethics and academic integrity.",
-    poc: "One tool, one sector, shown the way practitioners actually use it \u2014 then a live PlayLab build takes it from blank page to working prototype.",
-    voices: "San Gabriel Valley subregion.",
-    breakout: "Sector cohorts. Name the tools your field already uses, pick one to test, and draft the integration plan around it.",
-    spotlight: "First actions posted since September, alongside early AI Integration Plan excerpts from across the region.",
+    thread: "September located you. October gives your work an industry context and a name you can say in one sentence \u2014 and in November that project statement is what we stress-test against guardrails and ethics.",
+    opens: "What the rooms wrote in September, read back as one synthesis \u2014 then housekeeping on attendance, Canvas engagement, and the sector groupings now listed on your college\u2019s faculty checklist.",
+    poc: "The AI Brief: what moved in policy and at the state level, what moved in the tools, and what moved in the classroom \u2014 then Nectir, newly implemented by the State Chancellor\u2019s Office, shown live.",
+    voicesLabel: "Industry Voices",
+    voices: "John Baker, EPC for the ICT sector, on what an EPC actually does and how the region\u2019s sector structure can serve the work you are building.",
+    breakout: "Track rooms, two per track, split by last name. Write your project statement in one phrase: what you are building, where it lives, who it affects, and with what tool.",
+    spotlight: "Room share-outs \u2014 the project statements and the common threads surfacing across the tracks.",
     recording: null, brief: null, pageUrl: null },
   { n: 4,  title: "Build: Guardrails, Ethics & the D4 Lens",
     focus: "How do I build AI into my practice without compromising integrity or student trust?",
@@ -1122,7 +1124,7 @@ const SESSIONS = [
     thread: "October\u2019s plan meets its hardest questions this month. What survives November is what you put on screen at the December showcase.",
     poc: "Configuring guardrails live \u2014 boundaries, refusal behavior, and what students see when they push the limits.",
     voices: "Westside subregion.",
-    breakout: "Ethics scenario rounds \u2014 each track works a realistic classroom or curriculum dilemma.",
+    breakout: "Sector rooms, not track rooms, for the first time. Each sector stress-tests the project statements written in October against a realistic dilemma from that field.",
     spotlight: "Tool configuration documentation.",
     recording: null, brief: null, pageUrl: null },
   { n: 5,  title: "Midpoint Showcase: Evidence of Momentum",
@@ -1339,7 +1341,9 @@ function renderLedger() {
       let blocks = "";
       if (s.opens) blocks += detailBlock("How We Open", s.opens, "is-open-block");
       blocks += detailBlock("Proof of Concept", s.poc);
-      blocks += detailBlock("Campus Voices", s.voices);
+      /* Most months the voices block is faculty from a subregion. When the guest is
+         an industry or regional partner instead, the session overrides the label. */
+      blocks += detailBlock(s.voicesLabel || "Campus Voices", s.voices);
       blocks += detailBlock("Breakout Rooms", s.breakout);
       blocks += detailBlock("Spotlight", s.spotlight);
       detailBody += '<div class="detail-grid">' + blocks + '</div>';
