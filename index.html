@@ -1056,6 +1056,16 @@
                                   session is a one-word edit: delete
                                   `pending: true,` from that entry.
      recording, brief, pageUrl    a URL, or null for "Coming Soon"
+     links                        optional. Array of { label, url }. Each
+                                  renders as a button beside the archive
+                                  links (used for sessions with outside
+                                  destinations, e.g. November / HIF).
+     joinUrl                      optional. A one-off join link for a
+                                  session that is NOT part of the
+                                  registration-required series. When set,
+                                  the live notice and the row show a Join
+                                  button instead of the "check your
+                                  confirmation email" text.
 
    Write titles with a plain "&" — never "&amp;". The renderer escapes
    text before injecting it, so an entity here would display literally.
@@ -1117,15 +1127,23 @@ const SESSIONS = [
     breakout: "Track rooms, two per track, split by last name. Write your project statement in one phrase: what you are building, where it lives, who it affects, and with what tool.",
     spotlight: "Room share-outs \u2014 the project statements and the common threads surfacing across the tracks.",
     recording: null, brief: null, pageUrl: null },
-  { n: 4,  title: "Build: Guardrails, Ethics & the D4 Lens",
-    focus: "How do I build AI into my practice without compromising integrity or student trust?",
-    date: "2026-11-06T13:00:00-08:00", durationMin: 90, optional: false,
-    pending: true,
-    thread: "October\u2019s plan meets its hardest questions this month. What survives November is what you put on screen at the December showcase.",
-    poc: "Configuring guardrails live \u2014 boundaries, refusal behavior, and what students see when they push the limits.",
-    voices: "Westside subregion.",
-    breakout: "Sector rooms, not track rooms, for the first time. Each sector stress-tests the project statements written in October against a realistic dilemma from that field.",
-    spotlight: "Tool configuration documentation.",
+  { n: 4,  title: "November Share-Out: Three Ways In",
+    focus: "Where is my project, what is working, and what am I still figuring out?",
+    date: "2026-11-13T13:00:00-08:00", durationMin: 90, optional: false,
+    /* Nov 6 is LARC\u2019s Human Intelligence Festival, so the Zoom moved one
+       week to Nov 13 and November became a three-option month. All three
+       count equally. `joinUrl` is a plain join link for this one meeting
+       (it is NOT part of the registration-required series), so the live
+       notice and the row show a real Join button for this session only. */
+    thread: "October named your project. November is a checkpoint, not a lecture: a share-out in person, live, or in writing \u2014 and whichever you choose, the revised project statement you leave with is what sector rooms open on in December.",
+    note: "Choose one of three. (A) Attend LARC\u2019s Human Intelligence Festival in person on Friday, November 6, 9:00 AM \u2013 3:30 PM at The Magic Box at The Reef, DTLA \u2014 a full day on how employers recognize and hire for human capability. (B) Join the Zoom on Friday, November 13, 1:00 \u2013 2:30 PM PT: a best-practices share-out rather than our usual AI brief, proof of concept, and breakout rooms. Bring what you have tried since October, what worked, and what you are stuck on. (C) Post in the November Share-Out discussion in Canvas on your own time \u2014 where your project stands, one practice that is working, one thing you are stuck on, then reply to two colleagues. Please post by December 4. Every option counts the same toward November participation; questions on credit go to Ruth Amanuel.",
+    joinUrl: "https://lbcc-edu.zoom.us/j/87114443268",
+    links: [
+      { label: "Register for HIF (Nov 6, free) \u2197", url: "https://www.eventbrite.com/e/human-intelligence-festival-hiring-humans-tickets-1999310968928" },
+      { label: "Join the Nov 13 Zoom \u2197", url: "https://lbcc-edu.zoom.us/j/87114443268" }
+      /* Add once the discussion is published in Canvas:
+      ,{ label: "November Share-Out Discussion \u2197", url: "PASTE_CANVAS_DISCUSSION_URL" } */
+    ],
     recording: null, brief: null, pageUrl: null },
   { n: 5,  title: "Midpoint Showcase: Evidence of Momentum",
     focus: "What has this region actually built in one semester?",
@@ -1245,6 +1263,13 @@ function registerButtonHTML() {
 /* Not a button. Zoom publishes no join URL for a registration-required meeting,
    so anything shaped like a door here would be a lie. */
 function liveNoticeHTML(s) {
+  if (s.joinUrl) {
+    return '<div class="live-notice" role="status">'
+      + '<span class="live-dot" aria-hidden="true"></span>'
+      + '<span class="live-notice-text"><strong>Session ' + s.n + ' is live now</strong>'
+      + 'This session uses its own Zoom link, not the series registration. '
+      + '<a href="' + esc(s.joinUrl) + '" target="_blank" rel="noopener">Join the Zoom</a></span></div>';
+  }
   const resend = ZOOM.registrationUrl
     ? ' <a href="' + esc(ZOOM.registrationUrl) + '" target="_blank" rel="noopener">Re-send my link</a>'
     : '';
@@ -1354,6 +1379,9 @@ function renderLedger() {
     if (s.recording) links.push('<a class="btn-archive" href="' + esc(s.recording) + '" target="_blank" rel="noopener">Watch Recording &nearr;</a>');
     if (s.brief) links.push('<a class="btn-archive" href="' + esc(s.brief) + '" target="_blank" rel="noopener">Regional Signal Brief &rarr;</a>');
     if (s.pageUrl) links.push('<a class="btn-archive" href="' + esc(s.pageUrl) + '">Full Session Page &rarr;</a>');
+    if (Array.isArray(s.links)) s.links.forEach(l => {
+      if (l && l.url) links.push('<a class="btn-archive" href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.label || l.url) + '</a>');
+    });
     if (links.length) {
       archive += links.join("");
     } else if (state === "done") {
@@ -1366,7 +1394,10 @@ function renderLedger() {
     archive += '</div>';
     if (liveNow && liveNow.n === s.n) {
       archive += '<div class="detail-live"><span class="live-dot" aria-hidden="true"></span>'
-        + 'Happening now &mdash; join with the personal link in your confirmation email.</div>';
+        + (s.joinUrl
+            ? 'Happening now &mdash; <a href="' + esc(s.joinUrl) + '" target="_blank" rel="noopener">join the Zoom</a>.'
+            : 'Happening now &mdash; join with the personal link in your confirmation email.')
+        + '</div>';
     }
 
     const expanded = wrap.classList.contains("is-open");
