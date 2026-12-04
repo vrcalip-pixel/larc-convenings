@@ -427,35 +427,56 @@
     padding-left: 0.9rem; margin-bottom: 1rem;
   }
 
-  /* Agenda parts are a stack of equal-width dropdowns: each shows its label
-     and a one-line brief, and opens for the full description. */
-  .detail-grid { display: flex; flex-direction: column; gap: 0.5rem; }
-  .detail-block {
-    background: var(--cream); border-radius: 4px;
-    border-left: 3px solid var(--rule);
+  /* Agenda parts are a row of numbered tiles inside the open session, in
+     running order. Choosing a tile shows its full description in the one
+     panel below, so everything visibly belongs to that session. */
+  .agenda-tiles {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 0.6rem;
   }
-  /* An opening block only appears when a session has orientation or framing
-     content that precedes the standing segments. */
-  .detail-block.is-open-block { border-left-color: var(--gold-dim); }
-  .detail-block > summary {
-    list-style: none; cursor: pointer; display: grid;
-    grid-template-columns: minmax(150px, 13rem) 1fr auto; gap: 0.75rem;
-    align-items: baseline; padding: 0.75rem 1rem;
+  .agenda-tile {
+    all: unset; box-sizing: border-box; cursor: pointer; position: relative;
+    display: flex; flex-direction: column; gap: 0.35rem;
+    background: #fff; border: 1px solid var(--rule); border-top: 4px solid var(--gold-dim);
+    border-radius: 6px; padding: 0.85rem 0.9rem 0.95rem;
+    transition: box-shadow 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
   }
-  .detail-block > summary::-webkit-details-marker { display: none; }
-  .detail-block > summary:focus-visible { outline: 2px solid var(--navy-800); outline-offset: 2px; }
-  .detail-block[open] { border-left-color: var(--crimson); }
-  .detail-brief { font-size: 0.85rem; color: var(--ink); line-height: 1.45; }
-  .detail-chev { font-size: 0.75rem; color: var(--ink-soft); transition: transform 0.2s ease; }
-  .detail-block[open] .detail-chev { transform: rotate(180deg); }
-  .detail-block > .detail-text { padding: 0 1rem 0.9rem; }
+  .agenda-tile:hover { box-shadow: 0 4px 14px rgba(20,33,61,0.10); transform: translateY(-2px); }
+  .agenda-tile:focus-visible { outline: 2px solid var(--navy-800); outline-offset: 2px; }
+  .agenda-tile[aria-selected="true"] {
+    border-color: var(--crimson); border-top-color: var(--crimson);
+    box-shadow: 0 4px 14px rgba(20,33,61,0.12);
+  }
+  .agenda-tile[aria-selected="true"]::after {
+    content: ""; position: absolute; left: 50%; bottom: -9px; width: 14px; height: 14px;
+    background: #fff; border-right: 1px solid var(--crimson); border-bottom: 1px solid var(--crimson);
+    transform: translateX(-50%) rotate(45deg);
+  }
+  .agenda-step {
+    display: flex; align-items: center; gap: 0.5rem;
+    font-size: 0.72rem; font-weight: 700; color: var(--ink-soft);
+  }
+  .agenda-num {
+    width: 1.5rem; height: 1.5rem; border-radius: 50%; flex: none;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--navy-800); color: #fff; font-size: 0.75rem; font-weight: 800;
+  }
+  .agenda-tile[aria-selected="true"] .agenda-num { background: var(--crimson); }
+  .agenda-tile .detail-brief { font-size: 0.82rem; color: var(--ink); line-height: 1.4; }
+  .agenda-hint { font-size: 0.75rem; color: var(--ink-soft); margin: 0 0 0.5rem; }
+  .agenda-panel {
+    margin-top: 0.85rem; background: #fff; border: 1px solid var(--crimson);
+    border-radius: 6px; padding: 1rem 1.1rem;
+  }
+  .agenda-panel .detail-label { margin-bottom: 0.35rem; }
+  .agenda-panel .detail-text { font-size: 0.88rem; color: var(--ink-soft); line-height: 1.6; }
   @media (max-width: 640px) {
-    .detail-block > summary { grid-template-columns: 1fr auto; }
-    .detail-block > summary .detail-brief { grid-column: 1 / -1; grid-row: 2; }
+    .agenda-tiles { grid-template-columns: 1fr 1fr; }
+    .agenda-tile[aria-selected="true"]::after { display: none; }
   }
   .detail-label {
     font-size: 0.62rem; font-weight: 800; letter-spacing: 0.14em;
-    text-transform: uppercase; color: var(--crimson);
+    text-transform: uppercase; color: var(--crimson); line-height: 1.35;
   }
   .detail-text { font-size: 0.85rem; color: var(--ink-soft); line-height: 1.55; }
   .detail-note {
@@ -1059,8 +1080,13 @@
      spotlight                    the four standing blocks
      briefs                       optional. { opens, poc, voices, breakout,
                                   spotlight } one-line teasers shown on each
-                                  closed agenda dropdown. Without one, the
-                                  first sentence of that block is used.
+                                  agenda tile. Without one, the first
+                                  sentence of that block is used.
+     times                        optional. Same keys; a start time shown
+                                  on each tile (e.g. "1:10").
+     agenda                       optional. Replaces the standard blocks
+                                  with the session's own running order:
+                                  [{ label, time, brief, text }].
      opensLabel, pocLabel,
      voicesLabel, spotlightLabel  optional. Override a block's heading
                                   (e.g. "AI This Month" in December).
@@ -1171,22 +1197,26 @@ const SESSIONS = [
        rooms, share-out, close. No participant names here: spotlights are
        named in Canvas only. Figures are aggregate, Canvas through Nov 29. */
     thread: "Four months of work, presented by the faculty who made it. From here the arc turns outward \u2014 January 8 is optional Open Studio time, and on February 5 this work goes in front of real students.",
-    briefs: {
-      opens: "Leadership welcome, then where the region stands after one semester.",
-      poc: "Five headlines from this month, and what they mean for your classroom.",
-      voices: "Two colleagues on what they built, what worked, and what\u2019s next.",
-      breakout: "Six use-case rooms: you choose, share your work, and plan for spring.",
-      spotlight: "One idea from each room, then the dates for January and February."
-    },
-    opensLabel: "Welcome & Midpoint Snapshot",
-    opens: "A welcome from LA-25 and LARC leadership, then a short report on what the region has built so far, drawn from your own work in Canvas: seven in ten enrolled faculty have joined in, 822 contributions, 43% of discussion posts are colleagues answering colleagues across colleges, and 31 full-track completions. We name the colleges setting the pace, share what you told us in the AI Comfort Self-Assessment (nearly everyone uses AI; about half feel sure they\u2019re checking it), and walk through how the second half works, including a short midpoint outcomes form so we can report your progress to the region on your behalf.",
-    pocLabel: "AI This Month",
-    poc: "Five minutes on what moved, and what it means for your classroom: Oxford\u2019s 2026 Word of the Year, the California Community Colleges\u2019 AI budget request for faculty AI literacy and district pilots, a proposed shared in-house AI network for the system, the Cal State faculty senate\u2019s resolution on AI in teaching, and California\u2019s new sales tax on software and paid AI subscriptions starting January 1, 2027.",
-    voicesLabel: "Faculty Spotlights",
-    voices: "Two colleagues talk through what they built, in the same conversation format as November: what they built and why, where it lives, which tools, what\u2019s working and what surprised them, and what\u2019s next in spring. Works in progress welcome.",
-    breakout: "Six use-case rooms, and you choose: (1) student support chatbots and AI assistants; (2) Canvas course design and content revision; (3) accessibility and universal design; (4) creating assessments and course materials; (5) assignment redesign, academic integrity, and student AI literacy; (6) personalized learning and feedback. Pick the room closest to what you\u2019re building, or where you have something to show. Each room opens with a real example from this cohort, then everyone takes about two minutes to share their own work. You leave with one sentence: \u201cIn spring, I will try ___ in ___ (course) so that ___.\u201d",
-    spotlightLabel: "Share-Out & What\u2019s Next",
-    spotlight: "One idea and one \u201cI will try\u201d sentence from each room, then the road ahead: optional Open Studio on January 8, and Deploy on February 5, when what you built meets real students. Want to share your work in a future month? Reply to the Canvas announcement or let Ruth Amanuel know.",
+    agenda: [
+      { label: "Leadership Welcome", time: "1:00",
+        brief: "Opening words from LA-25 and LARC leadership.",
+        text: "We open with the session map and a welcome from LA-25 and Los Angeles Regional Consortium leadership, who are here because the work you are doing is being watched and valued across the region." },
+      { label: "AI This Month", time: "1:10",
+        brief: "Five headlines, and what they mean for your classroom.",
+        text: "Five minutes on what moved, and what it means for your classroom: Oxford\u2019s 2026 Word of the Year, the California Community Colleges\u2019 AI budget request for faculty AI literacy and district pilots, a proposed shared in-house AI network for the system, the Cal State faculty senate\u2019s resolution on AI in teaching, and California\u2019s new sales tax on software and paid AI subscriptions starting January 1, 2027." },
+      { label: "Midpoint Snapshot", time: "1:15",
+        brief: "What the region has built after one semester.",
+        text: "A short report drawn from your own work in Canvas: seven in ten enrolled faculty have joined in, 822 contributions, 43% of discussion posts are colleagues answering colleagues across colleges, and 31 full-track completions. We name the colleges setting the pace, share what you told us in the AI Comfort Self-Assessment (nearly everyone uses AI; about half feel sure they\u2019re checking it), and walk through how the second half works, including a short midpoint outcomes form so we can report your progress to the region on your behalf." },
+      { label: "Faculty Spotlights", time: "1:29",
+        brief: "Two colleagues on what they built and what\u2019s next.",
+        text: "Two colleagues talk through what they built, in the same conversation format as November: what they built and why, where it lives, which tools, what\u2019s working and what surprised them, and what\u2019s next in spring. Works in progress welcome." },
+      { label: "Breakout Rooms", time: "1:47",
+        brief: "Six use-case rooms: choose one, share your work, plan for spring.",
+        text: "Six use-case rooms, and you choose: (1) student support chatbots and AI assistants; (2) Canvas course design and content revision; (3) accessibility and universal design; (4) creating assessments and course materials; (5) assignment redesign, academic integrity, and student AI literacy; (6) personalized learning and feedback. Pick the room closest to what you\u2019re building, or where you have something to show. Each room opens with a real example from this cohort, then everyone takes about two minutes to share their own work. You leave with one sentence: \u201cIn spring, I will try ___ in ___ (course) so that ___.\u201d" },
+      { label: "Share-Out & What\u2019s Next", time: "2:15",
+        brief: "One idea from each room, then January and February.",
+        text: "One idea and one \u201cI will try\u201d sentence from each room, then the road ahead: optional Open Studio on January 8, and Deploy on February 5, when what you built meets real students. Want to share your work in a future month? Reply to the Canvas announcement or let Ruth Amanuel know." }
+    ],
     recording: null, brief: null, pageUrl: null },
   { n: 6,  title: "Open Studio (Winter Intersession)",
     focus: "Drop-in build time with expert support \u2014 optional, no obligations.",
@@ -1339,30 +1369,81 @@ function renderZoom(now) {
   }
 }
 
-/* Which agenda dropdowns are open, keyed "session-part", so a re-render
-   (when a session changes state) keeps them open. */
-const openParts = new Set();
+/* Which agenda tile is chosen in each session, so a re-render (when a
+   session changes state) keeps the same one showing. */
+const chosenPart = {};
 
-/* A one-line brief for the closed dropdown: the session's own `briefs`
-   entry when it has one, else the first sentence of the text. */
+/* A one-line brief for a tile: the session's own `briefs` entry when it
+   has one, else the first sentence of the text. */
 function briefFor(s, key, text) {
   if (s.briefs && s.briefs[key]) return s.briefs[key];
   const m = String(text).match(/^.+?[.!?](\s|$)/);
   let b = (m ? m[0] : String(text)).trim();
-  if (b.length > 120) b = b.slice(0, 117).replace(/\s+\S*$/, "") + "\u2026";
+  if (b.length > 110) b = b.slice(0, 107).replace(/\s+\S*$/, "") + "\u2026";
   return b;
 }
 
-function detailBlock(s, key, label, text, extraClass) {
-  if (!text) return "";
-  const id = s.n + "-" + key;
-  return '<details class="detail-block' + (extraClass ? " " + extraClass : "") + '" data-part="' + id + '"'
-    + (openParts.has(id) ? " open" : "") + '>'
-    + '<summary><span class="detail-label">' + esc(label) + '</span>'
-    + '<span class="detail-brief">' + esc(briefFor(s, key, text)) + '</span>'
-    + '<span class="detail-chev" aria-hidden="true">&#9662;</span></summary>'
-    + '<div class="detail-text">' + esc(text) + '</div>'
-    + '</details>';
+function agendaParts(s) {
+  /* A session can list its own agenda in running order instead of the
+     standard blocks: [{ label, time, brief, text }]. */
+  if (Array.isArray(s.agenda)) return s.agenda.filter(a => a && a.text).map((a, i) => ({
+    key: "a" + i, label: a.label, text: a.text, time: a.time, brief: a.brief }));
+  return [
+    ["opens", s.opensLabel || "How We Open", s.opens],
+    ["poc", s.pocLabel || "Proof of Concept", s.poc],
+    /* Most months the voices block is faculty from a subregion. When the guest is
+       an industry or regional partner instead, the session overrides the label. */
+    ["voices", s.voicesLabel || "Campus Voices", s.voices],
+    ["breakout", "Breakout Rooms", s.breakout],
+    ["spotlight", s.spotlightLabel || "Spotlight", s.spotlight]
+  ].filter(p => p[2]).map(([key, label, text]) => ({ key, label, text }));
+}
+
+function agendaHtml(s) {
+  const parts = agendaParts(s);
+  if (!parts.length) return "";
+  const chosen = parts.some(p => p.key === chosenPart[s.n]) ? chosenPart[s.n] : parts[0].key;
+  const tiles = parts.map((p, i) => {
+    const sel = p.key === chosen;
+    const t = p.time || (s.times && s.times[p.key]);
+    const time = t ? '<span>' + esc(t) + '</span>' : "";
+    return '<button type="button" class="agenda-tile" role="tab" id="tab-' + s.n + '-' + p.key + '"'
+      + ' data-part="' + p.key + '" aria-selected="' + sel + '" aria-controls="panel-' + s.n + '"'
+      + ' tabindex="' + (sel ? 0 : -1) + '">'
+      + '<span class="agenda-step"><span class="agenda-num">' + (i + 1) + '</span>' + time + '</span>'
+      + '<span class="detail-label">' + esc(p.label) + '</span>'
+      + '<span class="detail-brief">' + esc(p.brief || briefFor(s, p.key, p.text)) + '</span>'
+      + '</button>';
+  }).join("");
+  const cur = parts.find(p => p.key === chosen);
+  return '<p class="agenda-hint">The agenda, in order. Choose a part to read more.</p>'
+    + '<div class="agenda-tiles" role="tablist" aria-label="Session ' + s.n + ' agenda">' + tiles + '</div>'
+    + '<div class="agenda-panel" role="tabpanel" id="panel-' + s.n + '" aria-labelledby="tab-' + s.n + '-' + chosen + '">'
+    + '<div class="detail-label">' + esc(cur.label) + '</div>'
+    + '<div class="detail-text">' + esc(cur.text) + '</div></div>';
+}
+
+/* Wires the tiles of one session: click, or arrow keys between tiles. */
+function wireAgenda(wrap, s) {
+  const tiles = [...wrap.querySelectorAll(".agenda-tile")];
+  if (!tiles.length) return;
+  const panel = wrap.querySelector(".agenda-panel");
+  const parts = agendaParts(s);
+  const choose = (tile, focus) => {
+    tiles.forEach(t => { const on = t === tile; t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1; });
+    const p = parts.find(x => x.key === tile.dataset.part);
+    chosenPart[s.n] = p.key;
+    panel.setAttribute("aria-labelledby", tile.id);
+    panel.innerHTML = '<div class="detail-label">' + esc(p.label) + '</div><div class="detail-text">' + esc(p.text) + '</div>';
+    if (focus) tile.focus();
+  };
+  tiles.forEach((t, i) => {
+    t.addEventListener("click", () => choose(t));
+    t.addEventListener("keydown", e => {
+      const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      if (step) { e.preventDefault(); choose(tiles[(i + step + tiles.length) % tiles.length], true); }
+    });
+  });
 }
 
 function renderLedger() {
@@ -1415,15 +1496,7 @@ function renderLedger() {
     } else if (s.note) {
       detailBody += '<div class="detail-note">' + esc(s.note) + '</div>';
     } else {
-      let blocks = "";
-      blocks += detailBlock(s, "opens", s.opensLabel || "How We Open", s.opens, "is-open-block");
-      blocks += detailBlock(s, "poc", s.pocLabel || "Proof of Concept", s.poc);
-      /* Most months the voices block is faculty from a subregion. When the guest is
-         an industry or regional partner instead, the session overrides the label. */
-      blocks += detailBlock(s, "voices", s.voicesLabel || "Campus Voices", s.voices);
-      blocks += detailBlock(s, "breakout", "Breakout Rooms", s.breakout);
-      blocks += detailBlock(s, "spotlight", s.spotlightLabel || "Spotlight", s.spotlight);
-      detailBody += '<div class="detail-grid">' + blocks + '</div>';
+      detailBody += agendaHtml(s);
     }
 
     let archive = '<div class="detail-archive">';
@@ -1480,11 +1553,7 @@ function renderLedger() {
       rowEl.setAttribute("aria-expanded", nowOpen);
     };
     rowEl.addEventListener("click", toggle);
-    wrap.querySelectorAll("details.detail-block").forEach(d => {
-      d.addEventListener("toggle", () => {
-        if (d.open) openParts.add(d.dataset.part); else openParts.delete(d.dataset.part);
-      });
-    });
+    wireAgenda(wrap, s);
     rowEl.addEventListener("keydown", e => {
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
     });
