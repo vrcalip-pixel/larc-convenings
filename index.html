@@ -1042,6 +1042,9 @@
                                   Used in August only.
      poc, voices, breakout,
      spotlight                    the four standing blocks
+     opensLabel, pocLabel,
+     voicesLabel, spotlightLabel  optional. Override a block's heading
+                                  (e.g. "AI This Month" in December).
      note                         replaces the whole grid (Open Studio,
                                   and the August drop-in)
      optional                     true → "Optional" tag on the row, and an
@@ -1141,20 +1144,23 @@ const SESSIONS = [
     links: [ { label: "November Share-Out Discussion ↗", url: "PASTE_CANVAS_DISCUSSION_URL" } ], */
     recording: null, brief: null, pageUrl: null },
   { n: 5,  title: "Midpoint Showcase: Evidence of Momentum",
-    focus: "What has this region actually built in one semester?",
+    focus: "What has this region actually built in one semester, and what will I try in spring?",
     date: "2026-12-04T13:00:00-08:00", durationMin: 90, optional: false,
-    /* Updated Nov 29: December keeps November’s faculty conversations and
-       brings breakout rooms back — six self-selected use-case rooms, each
-       opening with a real cohort example and three set prompts. `note`
-       replaces the four-block grid, so the original poc / voices / breakout /
-       spotlight text below is kept for reference but does not render.
-       No participant names here: spotlights are named in Canvas only. */
-    thread: "Four months of work, presented by the faculty who made it. From here the arc turns outward \u2014 January is for catching up, and February puts this work in front of real students.",
-    note: "Our midpoint, in three parts. First, a short report on what the region has built so far, drawn from your own work in Canvas. Second, two faculty spotlights in the same conversation format as November \u2014 works in progress welcome. Third, breakout rooms are back, and this time you choose by the problem you want to solve: student support chatbots and AI assistants; Canvas course design and content revision; accessibility and universal design; creating assessments and course materials; assignment redesign, academic integrity, and student AI literacy; or personalized learning and feedback. Each room opens with a real example from a colleague in the cohort and works through three focused prompts, and you leave with one thing you will try in spring. Want to share in a future month? Reply to the Canvas announcement or let Ruth Amanuel know. Join with the link in your Zoom confirmation email.",
-    poc: "Format flip: participant-led demos, curated from fall submissions across all four tracks.",
-    voices: "Cross-track lightning shares \u2014 sixty-second wins from around the region.",
-    breakout: "Fall reflection and spring intention: what worked, what surprised you, what\u2019s your January move?",
-    spotlight: "This entire session is the spotlight.",
+    /* Updated Dec 3: the detail grid is back (no `note`), with custom labels.
+       Order of the day: leadership welcome, AI This Month (5 min), the
+       midpoint snapshot, two faculty spotlights, six self-selected use-case
+       rooms, share-out, close. No participant names here: spotlights are
+       named in Canvas only. Figures are aggregate, Canvas through Nov 29. */
+    thread: "Four months of work, presented by the faculty who made it. From here the arc turns outward \u2014 January 8 is optional Open Studio time, and on February 5 this work goes in front of real students.",
+    opensLabel: "Welcome & Midpoint Snapshot",
+    opens: "A welcome from LA-25 and LARC leadership, then a short report on what the region has built so far, drawn from your own work in Canvas: seven in ten enrolled faculty have joined in, 822 contributions, 43% of discussion posts are colleagues answering colleagues across colleges, and 31 full-track completions. We name the colleges setting the pace, share what you told us in the AI Comfort Self-Assessment (nearly everyone uses AI; about half feel sure they\u2019re checking it), and walk through how the second half works, including a short midpoint outcomes form so we can report your progress to the region on your behalf.",
+    pocLabel: "AI This Month",
+    poc: "Five minutes on what moved, and what it means for your classroom: Oxford\u2019s 2026 Word of the Year, the California Community Colleges\u2019 AI budget request for faculty AI literacy and district pilots, a proposed shared in-house AI network for the system, the Cal State faculty senate\u2019s resolution on AI in teaching, and California\u2019s new sales tax on software and paid AI subscriptions starting January 1, 2027.",
+    voicesLabel: "Faculty Spotlights",
+    voices: "Two colleagues talk through what they built, in the same conversation format as November: what they built and why, where it lives, which tools, what\u2019s working and what surprised them, and what\u2019s next in spring. Works in progress welcome.",
+    breakout: "Six use-case rooms, and you choose: (1) student support chatbots and AI assistants; (2) Canvas course design and content revision; (3) accessibility and universal design; (4) creating assessments and course materials; (5) assignment redesign, academic integrity, and student AI literacy; (6) personalized learning and feedback. Pick the room closest to what you\u2019re building, or where you have something to show. Each room opens with a real example from this cohort, then everyone takes about two minutes to share their own work. You leave with one sentence: \u201cIn spring, I will try ___ in ___ (course) so that ___.\u201d",
+    spotlightLabel: "Share-Out & What\u2019s Next",
+    spotlight: "One idea and one \u201cI will try\u201d sentence from each room, then the road ahead: optional Open Studio on January 8, and Deploy on February 5, when what you built meets real students. Want to share your work in a future month? Reply to the Canvas announcement or let Ruth Amanuel know.",
     recording: null, brief: null, pageUrl: null },
   { n: 6,  title: "Open Studio (Winter Intersession)",
     focus: "Drop-in build time with expert support \u2014 optional, no obligations.",
@@ -1365,13 +1371,13 @@ function renderLedger() {
       detailBody += '<div class="detail-note">' + esc(s.note) + '</div>';
     } else {
       let blocks = "";
-      if (s.opens) blocks += detailBlock("How We Open", s.opens, "is-open-block");
-      blocks += detailBlock("Proof of Concept", s.poc);
+      if (s.opens) blocks += detailBlock(s.opensLabel || "How We Open", s.opens, "is-open-block");
+      blocks += detailBlock(s.pocLabel || "Proof of Concept", s.poc);
       /* Most months the voices block is faculty from a subregion. When the guest is
          an industry or regional partner instead, the session overrides the label. */
       blocks += detailBlock(s.voicesLabel || "Campus Voices", s.voices);
       blocks += detailBlock("Breakout Rooms", s.breakout);
-      blocks += detailBlock("Spotlight", s.spotlight);
+      blocks += detailBlock(s.spotlightLabel || "Spotlight", s.spotlight);
       detailBody += '<div class="detail-grid">' + blocks + '</div>';
     }
 
