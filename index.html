@@ -427,20 +427,35 @@
     padding-left: 0.9rem; margin-bottom: 1rem;
   }
 
-  .detail-grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-    gap: 0.85rem;
-  }
+  /* Agenda parts are a stack of equal-width dropdowns: each shows its label
+     and a one-line brief, and opens for the full description. */
+  .detail-grid { display: flex; flex-direction: column; gap: 0.5rem; }
   .detail-block {
     background: var(--cream); border-radius: 4px;
-    padding: 0.9rem 1rem; border-top: 3px solid var(--rule);
+    border-left: 3px solid var(--rule);
   }
   /* An opening block only appears when a session has orientation or framing
      content that precedes the standing segments. */
-  .detail-block.is-open-block { border-top-color: var(--gold-dim); }
+  .detail-block.is-open-block { border-left-color: var(--gold-dim); }
+  .detail-block > summary {
+    list-style: none; cursor: pointer; display: grid;
+    grid-template-columns: minmax(150px, 13rem) 1fr auto; gap: 0.75rem;
+    align-items: baseline; padding: 0.75rem 1rem;
+  }
+  .detail-block > summary::-webkit-details-marker { display: none; }
+  .detail-block > summary:focus-visible { outline: 2px solid var(--navy-800); outline-offset: 2px; }
+  .detail-block[open] { border-left-color: var(--crimson); }
+  .detail-brief { font-size: 0.85rem; color: var(--ink); line-height: 1.45; }
+  .detail-chev { font-size: 0.75rem; color: var(--ink-soft); transition: transform 0.2s ease; }
+  .detail-block[open] .detail-chev { transform: rotate(180deg); }
+  .detail-block > .detail-text { padding: 0 1rem 0.9rem; }
+  @media (max-width: 640px) {
+    .detail-block > summary { grid-template-columns: 1fr auto; }
+    .detail-block > summary .detail-brief { grid-column: 1 / -1; grid-row: 2; }
+  }
   .detail-label {
     font-size: 0.62rem; font-weight: 800; letter-spacing: 0.14em;
-    text-transform: uppercase; color: var(--crimson); margin-bottom: 0.35rem;
+    text-transform: uppercase; color: var(--crimson);
   }
   .detail-text { font-size: 0.85rem; color: var(--ink-soft); line-height: 1.55; }
   .detail-note {
@@ -1042,6 +1057,10 @@
                                   Used in August only.
      poc, voices, breakout,
      spotlight                    the four standing blocks
+     briefs                       optional. { opens, poc, voices, breakout,
+                                  spotlight } one-line teasers shown on each
+                                  closed agenda dropdown. Without one, the
+                                  first sentence of that block is used.
      opensLabel, pocLabel,
      voicesLabel, spotlightLabel  optional. Override a block's heading
                                   (e.g. "AI This Month" in December).
@@ -1152,6 +1171,13 @@ const SESSIONS = [
        rooms, share-out, close. No participant names here: spotlights are
        named in Canvas only. Figures are aggregate, Canvas through Nov 29. */
     thread: "Four months of work, presented by the faculty who made it. From here the arc turns outward \u2014 January 8 is optional Open Studio time, and on February 5 this work goes in front of real students.",
+    briefs: {
+      opens: "Leadership welcome, then where the region stands after one semester.",
+      poc: "Five headlines from this month, and what they mean for your classroom.",
+      voices: "Two colleagues on what they built, what worked, and what\u2019s next.",
+      breakout: "Six use-case rooms: you choose, share your work, and plan for spring.",
+      spotlight: "One idea from each room, then the dates for January and February."
+    },
     opensLabel: "Welcome & Midpoint Snapshot",
     opens: "A welcome from LA-25 and LARC leadership, then a short report on what the region has built so far, drawn from your own work in Canvas: seven in ten enrolled faculty have joined in, 822 contributions, 43% of discussion posts are colleagues answering colleagues across colleges, and 31 full-track completions. We name the colleges setting the pace, share what you told us in the AI Comfort Self-Assessment (nearly everyone uses AI; about half feel sure they\u2019re checking it), and walk through how the second half works, including a short midpoint outcomes form so we can report your progress to the region on your behalf.",
     pocLabel: "AI This Month",
@@ -1313,11 +1339,30 @@ function renderZoom(now) {
   }
 }
 
-function detailBlock(label, text, extraClass) {
-  return '<div class="detail-block' + (extraClass ? " " + extraClass : "") + '">'
-    + '<div class="detail-label">' + label + '</div>'
+/* Which agenda dropdowns are open, keyed "session-part", so a re-render
+   (when a session changes state) keeps them open. */
+const openParts = new Set();
+
+/* A one-line brief for the closed dropdown: the session's own `briefs`
+   entry when it has one, else the first sentence of the text. */
+function briefFor(s, key, text) {
+  if (s.briefs && s.briefs[key]) return s.briefs[key];
+  const m = String(text).match(/^.+?[.!?](\s|$)/);
+  let b = (m ? m[0] : String(text)).trim();
+  if (b.length > 120) b = b.slice(0, 117).replace(/\s+\S*$/, "") + "\u2026";
+  return b;
+}
+
+function detailBlock(s, key, label, text, extraClass) {
+  if (!text) return "";
+  const id = s.n + "-" + key;
+  return '<details class="detail-block' + (extraClass ? " " + extraClass : "") + '" data-part="' + id + '"'
+    + (openParts.has(id) ? " open" : "") + '>'
+    + '<summary><span class="detail-label">' + esc(label) + '</span>'
+    + '<span class="detail-brief">' + esc(briefFor(s, key, text)) + '</span>'
+    + '<span class="detail-chev" aria-hidden="true">&#9662;</span></summary>'
     + '<div class="detail-text">' + esc(text) + '</div>'
-    + '</div>';
+    + '</details>';
 }
 
 function renderLedger() {
@@ -1371,13 +1416,13 @@ function renderLedger() {
       detailBody += '<div class="detail-note">' + esc(s.note) + '</div>';
     } else {
       let blocks = "";
-      if (s.opens) blocks += detailBlock(s.opensLabel || "How We Open", s.opens, "is-open-block");
-      blocks += detailBlock(s.pocLabel || "Proof of Concept", s.poc);
+      blocks += detailBlock(s, "opens", s.opensLabel || "How We Open", s.opens, "is-open-block");
+      blocks += detailBlock(s, "poc", s.pocLabel || "Proof of Concept", s.poc);
       /* Most months the voices block is faculty from a subregion. When the guest is
          an industry or regional partner instead, the session overrides the label. */
-      blocks += detailBlock(s.voicesLabel || "Campus Voices", s.voices);
-      blocks += detailBlock("Breakout Rooms", s.breakout);
-      blocks += detailBlock(s.spotlightLabel || "Spotlight", s.spotlight);
+      blocks += detailBlock(s, "voices", s.voicesLabel || "Campus Voices", s.voices);
+      blocks += detailBlock(s, "breakout", "Breakout Rooms", s.breakout);
+      blocks += detailBlock(s, "spotlight", s.spotlightLabel || "Spotlight", s.spotlight);
       detailBody += '<div class="detail-grid">' + blocks + '</div>';
     }
 
@@ -1435,6 +1480,11 @@ function renderLedger() {
       rowEl.setAttribute("aria-expanded", nowOpen);
     };
     rowEl.addEventListener("click", toggle);
+    wrap.querySelectorAll("details.detail-block").forEach(d => {
+      d.addEventListener("toggle", () => {
+        if (d.open) openParts.add(d.dataset.part); else openParts.delete(d.dataset.part);
+      });
+    });
     rowEl.addEventListener("keydown", e => {
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
     });
